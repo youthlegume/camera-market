@@ -1,0 +1,9 @@
+data/
+.env*
+__pycache__/
+.venv/
+uv.lock
+ios/build/
+ios/CarArb.xcodeproj/
+ios/CarArb/Info.plist
+xcuserdata/

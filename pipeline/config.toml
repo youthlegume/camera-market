@@ -1,0 +1,31 @@
+# How the pipeline runs and what a car costs to land. All money in USD.
+
+home_market = "US"
+min_spread_usd = 3000      # a listing counts as a "deal" above this
+pages_per_search = 2       # search-result pages fetched per model per source
+request_delay_s = 4        # pause between page fetches; be polite
+soon_months = 18           # "coming of age": becomes 25-year eligible within this many months
+keep_days = 2              # keep a listing in the feed this long after it was last seen
+
+# Origin-side costs, keyed by the country a car ships from.
+[origin.JP]
+shipping = 2200            # RoRo, Japan to a US port
+insurance_pct = 1.5        # marine insurance, of the car price
+inland = 0                 # FOB prices already sit at the port
+
+[origin.FI]
+shipping = 2600            # container or RoRo, Finland to a US East Coast port
+insurance_pct = 1.5
+inland = 400               # trucking to the port
+
+# Destination-side costs.
+[destination]
+duty_pct = 2.5             # passenger cars; trucks and vans pay 25%
+port_and_broker = 1200     # customs broker, ISF, port fees, EPA and DOT forms
+inland = 800               # port to your door
+
+# Fallback exchange rates (units per USD), used only when the live lookup fails.
+[fx_fallback]
+EUR = 0.92
+JPY = 150.0
+GBP = 0.79

@@ -1,0 +1,418 @@
+# The models the app tracks, across Japan, Europe and the US. Each one gets a studio
+# side-profile image (white cyc) in the app, keyed by `id`.
+#
+# watchlist.toml holds the scraping rules and value bands; a model moves there once a
+# source that lists it is wired up (JDM sources exist today; Euro and US ones don't yet).
+#
+# `why`: the arbitrage angle in a line. `color`: the paint used for the studio image.
+
+# ── Japan ──────────────────────────────────────────────────────────────────────
+
+[[car]]
+id = "r32-gtr"
+name = "Nissan Skyline GT-R"
+chassis = "R32"
+years = [1989, 1994]
+region = "jdm"
+color = "gunmetal grey"
+why = "Godzilla. Japan prices still trail US auction results."
+
+[[car]]
+id = "r33-gtr"
+name = "Nissan Skyline GT-R"
+chassis = "R33"
+years = [1995, 1998]
+region = "jdm"
+color = "midnight purple"
+why = "Cheapest way into an RB26 GT-R after the R32."
+
+[[car]]
+id = "r34-gtt"
+name = "Nissan Skyline 25GT-T"
+chassis = "R34"
+years = [1998, 2002]
+region = "jdm"
+color = "silver"
+why = "R34 shape without GT-R money; 2002 cars come of age in 2027."
+
+[[car]]
+id = "s15"
+name = "Nissan Silvia Spec-R"
+chassis = "S15"
+years = [1999, 2002]
+region = "jdm"
+color = "white"
+why = "Never sold in the US; late cars turning 25 now."
+
+[[car]]
+id = "s14"
+name = "Nissan Silvia K's"
+chassis = "S14"
+years = [1993, 1998]
+region = "jdm"
+color = "black"
+why = "SR20DET drift staple, cheaper than S15."
+
+[[car]]
+id = "jza80"
+name = "Toyota Supra RZ"
+chassis = "A80"
+years = [1993, 2002]
+region = "jdm"
+color = "bright red"
+why = "Blue-chip; JDM RZ six-speeds undercut US-spec turbo cars."
+
+[[car]]
+id = "jzx100"
+name = "Toyota Chaser Tourer V"
+chassis = "JZX100"
+years = [1996, 2001]
+region = "jdm"
+color = "pearl white"
+why = "1JZ four-door, huge US demand, still cheap at auction."
+
+[[car]]
+id = "jzs161"
+name = "Toyota Aristo V300"
+chassis = "JZS161"
+years = [1997, 2004]
+region = "jdm"
+color = "black"
+why = "2JZ-GTE sleeper; early cars just eligible, prices rising."
+
+[[car]]
+id = "fd3s"
+name = "Mazda RX-7 Type R"
+chassis = "FD3S"
+years = [1992, 2002]
+region = "jdm"
+color = "competition yellow"
+why = "Late Series 8 cars coming of age, never sold in the US."
+
+[[car]]
+id = "dc2-itr"
+name = "Honda Integra Type R"
+chassis = "DC2"
+years = [1995, 2001]
+region = "jdm"
+color = "championship white"
+why = "JDM 96-spec cars cost less than clean US ITRs."
+
+[[car]]
+id = "ek9"
+name = "Honda Civic Type R"
+chassis = "EK9"
+years = [1997, 2000]
+region = "jdm"
+color = "championship white"
+why = "First Type R Civic, never sold in the US."
+
+[[car]]
+id = "evo6"
+name = "Mitsubishi Lancer Evolution VI"
+chassis = "CP9A"
+years = [1999, 2001]
+region = "jdm"
+color = "red"
+why = "Tommi Makinen edition demand; never sold in the US."
+
+[[car]]
+id = "evo7"
+name = "Mitsubishi Lancer Evolution VII"
+chassis = "CT9A"
+years = [2001, 2003]
+region = "jdm"
+color = "white"
+why = "Coming of age through 2028; US never got the VII."
+
+[[car]]
+id = "gc8-sti"
+name = "Subaru Impreza WRX STI"
+chassis = "GC8"
+years = [1994, 2000]
+region = "jdm"
+color = "world rally blue"
+why = "Rally icon; JDM STI versions far cheaper than US restomods."
+
+[[car]]
+id = "gdb-sti"
+name = "Subaru Impreza WRX STI"
+chassis = "GDB"
+years = [2000, 2007]
+region = "jdm"
+color = "world rally blue"
+why = "Bugeye and blobeye STIs turning 25 now."
+
+[[car]]
+id = "st205"
+name = "Toyota Celica GT-Four"
+chassis = "ST205"
+years = [1994, 1999]
+region = "jdm"
+color = "white"
+why = "WRC homologation, cheap for what it is."
+
+[[car]]
+id = "lc80"
+name = "Toyota Land Cruiser 80"
+chassis = "HDJ81"
+years = [1990, 1997]
+region = "jdm"
+color = "beige"
+why = "Diesel 1HD-T, a diesel the US never got."
+
+[[car]]
+id = "cappuccino"
+name = "Suzuki Cappuccino"
+chassis = "EA11R"
+years = [1991, 1997]
+region = "jdm"
+color = "red"
+why = "Kei roadster; low entry price, steady US demand."
+
+# ── Europe ─────────────────────────────────────────────────────────────────────
+
+[[car]]
+id = "e30-m3"
+name = "BMW M3"
+chassis = "E30"
+years = [1986, 1991]
+region = "euro"
+color = "alpine white"
+why = "Euro Evo and Sport Evo cars that never reached the US."
+
+[[car]]
+id = "e36-m3-euro"
+name = "BMW M3 Euro"
+chassis = "E36"
+years = [1992, 1999]
+region = "euro"
+color = "estoril blue"
+why = "Euro S50 and S50B32 engines; US cars got a detuned motor."
+
+[[car]]
+id = "e39-m5"
+name = "BMW M5"
+chassis = "E39"
+years = [1998, 2003]
+region = "euro"
+color = "titanium silver"
+why = "Analog V8 super sedan; values climbing fast."
+
+[[car]]
+id = "z3m-coupe"
+name = "BMW Z3 M Coupé"
+chassis = "E36/8"
+years = [1998, 2002]
+region = "euro"
+color = "imola red"
+why = "Euro S50B32 cars importable; tiny production."
+
+[[car]]
+id = "190e-evo"
+name = "Mercedes-Benz 190E 2.5-16"
+chassis = "W201"
+years = [1988, 1993]
+region = "euro"
+color = "blue-black"
+why = "DTM homologation; Euro cars cheaper than US imports."
+
+[[car]]
+id = "500e"
+name = "Mercedes-Benz 500E"
+chassis = "W124"
+years = [1991, 1995]
+region = "euro"
+color = "black"
+why = "Porsche-built V8 sedan; Euro E500 Limited the rare one."
+
+[[car]]
+id = "964"
+name = "Porsche 911 Carrera"
+chassis = "964"
+years = [1989, 1994]
+region = "euro"
+color = "guards red"
+why = "Euro cars often cheaper and better optioned."
+
+[[car]]
+id = "996"
+name = "Porsche 911 Carrera"
+chassis = "996"
+years = [1997, 2004]
+region = "euro"
+color = "arctic silver"
+why = "Cheapest water-cooled 911; prices turning upward."
+
+[[car]]
+id = "rs4-b5"
+name = "Audi RS4 Avant"
+chassis = "B5"
+years = [2000, 2001]
+region = "euro"
+color = "nogaro blue"
+why = "Never sold in the US, now 25-year eligible. A cult wagon."
+
+[[car]]
+id = "golf-r32"
+name = "Volkswagen Golf R32"
+chassis = "Mk4"
+years = [2002, 2004]
+region = "euro"
+color = "deep blue pearl"
+why = "Euro three-door and early cars coming of age; US-spec rising."
+
+[[car]]
+id = "delta-integrale"
+name = "Lancia Delta HF Integrale"
+chassis = "831"
+years = [1987, 1994]
+region = "euro"
+color = "rosso monza red"
+why = "Rally legend never sold in the US."
+
+[[car]]
+id = "205-gti"
+name = "Peugeot 205 GTI"
+chassis = "20C"
+years = [1984, 1994]
+region = "euro"
+color = "cherry red"
+why = "Hot-hatch icon, cheap in Europe, rare in the US."
+
+[[car]]
+id = "clio-v6"
+name = "Renault Clio V6"
+chassis = "Phase 1"
+years = [2001, 2005]
+region = "euro"
+color = "sport blue"
+why = "Mid-engine V6 hatch, just turning 25. Prediction pick."
+
+[[car]]
+id = "elise-s1"
+name = "Lotus Elise S1"
+chassis = "Series 1"
+years = [1996, 2001]
+region = "euro"
+color = "norfolk mustard yellow"
+why = "Never sold in the US; all are now eligible."
+
+[[car]]
+id = "defender-110"
+name = "Land Rover Defender 110"
+chassis = "L316"
+years = [1990, 2001]
+region = "euro"
+color = "coniston green"
+why = "Huge US import market; Euro diesels cheap at home."
+
+# ── America ────────────────────────────────────────────────────────────────────
+
+[[car]]
+id = "terminator"
+name = "Ford Mustang SVT Cobra"
+chassis = "SN95"
+years = [2003, 2004]
+region = "us"
+color = "black"
+why = "Supercharged Terminator; regional price gaps are wide."
+
+[[car]]
+id = "lightning"
+name = "Ford F-150 SVT Lightning"
+chassis = "Gen 2"
+years = [1999, 2004]
+region = "us"
+color = "true blue"
+why = "Supercharged sport truck with a growing following."
+
+[[car]]
+id = "c5-z06"
+name = "Chevrolet Corvette Z06"
+chassis = "C5"
+years = [2001, 2004]
+region = "us"
+color = "millennium yellow"
+why = "LS6 bargain; strong export demand to Japan and Europe."
+
+[[car]]
+id = "c4-zr1"
+name = "Chevrolet Corvette ZR-1"
+chassis = "C4"
+years = [1990, 1995]
+region = "us"
+color = "bright red"
+why = "Lotus-designed LT5; undervalued against its rarity."
+
+[[car]]
+id = "ws6"
+name = "Pontiac Firebird Trans Am WS6"
+chassis = "4th gen"
+years = [1998, 2002]
+region = "us"
+color = "black"
+why = "LS1 Ram Air cars climbing, especially low-mile ones."
+
+[[car]]
+id = "grand-national"
+name = "Buick Grand National"
+chassis = "G-body"
+years = [1984, 1987]
+region = "us"
+color = "black"
+why = "Turbo V6 icon; condition drives huge price spreads."
+
+[[car]]
+id = "viper-gen2"
+name = "Dodge Viper GTS"
+chassis = "SR II"
+years = [1996, 2002]
+region = "us"
+color = "viper blue with white stripes"
+why = "Analog V10; manual-only, values firming up."
+
+[[car]]
+id = "xj"
+name = "Jeep Cherokee"
+chassis = "XJ"
+years = [1984, 2001]
+region = "us"
+color = "forest green"
+why = "Clean rust-free XJs in demand, export buyers too."
+
+[[car]]
+id = "typhoon"
+name = "GMC Typhoon"
+chassis = "GMT330"
+years = [1992, 1993]
+region = "us"
+color = "black"
+why = "Turbo AWD SUV, tiny production run."
+
+[[car]]
+id = "impala-ss"
+name = "Chevrolet Impala SS"
+chassis = "B-body"
+years = [1994, 1996]
+region = "us"
+color = "dark cherry metallic"
+why = "LT1 full-size; low-mile cars rising."
+
+[[car]]
+id = "cts-v-wagon"
+name = "Cadillac CTS-V Sport Wagon"
+chassis = "Gen 2"
+years = [2011, 2014]
+region = "us"
+color = "black diamond"
+why = "Manual supercharged wagon; future classic."
+
+[[car]]
+id = "g8-gxp"
+name = "Pontiac G8 GXP"
+chassis = "Zeta"
+years = [2009, 2009]
+region = "us"
+color = "liquid red"
+why = "1,800-odd built; manual cars appreciating."
