@@ -47,6 +47,8 @@ def main(argv=None):
     site = Site(a.site)
     if a.cmd == "update":
         update.run(site, a.models, a.max_pages, not a.no_photos)
+        if yahoo.STATS["ok"] == 0:
+            raise SystemExit("no Yahoo page loaded; the data was not refreshed")
         analyze.build(site)
     elif a.cmd == "build":
         analyze.build(site)

@@ -10,6 +10,9 @@ import urllib.request
 UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_0) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124 Safari/537.36"
 NEXT = re.compile(r'<script id="__NEXT_DATA__"[^>]*>(.*?)</script>', re.S)
 
+# Page fetches that worked and failed this run, so a blocked or broken run is visible.
+STATS = {"ok": 0, "failed": 0}
+
 # Fields kept from each search result. Everything else is dropped to keep history small.
 KEEP = ("auctionId", "title", "price", "bidCount", "endTime", "itemCondition", "watchCount",
         "isFixedPrice", "buyNowPrice", "imageUrl")
@@ -24,9 +27,15 @@ def _get(url: str, tries: int = 3) -> dict | None:
             if not m:
                 raise ValueError("no __NEXT_DATA__")
             props = json.loads(m.group(1))["props"]["pageProps"]
-            return props["initialState"]["search"]["items"]["listing"]
-        except Exception:  # network errors, throttling pages, layout changes
+            listing = props["initialState"]["search"]["items"]["listing"]
+            STATS["ok"] += 1
+            return listing
+        except Exception as e:  # network errors, throttling pages, layout changes
+            err = e
             time.sleep(5 * (attempt + 1))
+    STATS["failed"] += 1
+    if STATS["failed"] <= 5:
+        print(f"fetch failed: {type(err).__name__}: {err} ({url[:90]})", flush=True)
     return None
 
 

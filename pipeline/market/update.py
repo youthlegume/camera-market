@@ -128,6 +128,7 @@ def run(site: Site, only: list[str] | None = None, max_pages: int = 3, photos: b
                 print(j.result(), flush=True)
             except Exception as e:  # one model failing should not stop the rest
                 print("error:", e, flush=True)
+    print(f"yahoo pages: {yahoo.STATS['ok']} ok, {yahoo.STATS['failed']} failed", flush=True)
     if photos:
         for m in models:
             update_photos(site, m)
