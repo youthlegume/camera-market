@@ -6,12 +6,16 @@ from __future__ import annotations
 
 import math
 import re
+import shutil
 import statistics
 from collections import Counter, defaultdict
 from datetime import datetime, timedelta, timezone
+from pathlib import Path
 
 from . import filters, yahoo
 from .store import Site, catalog, config, now_iso
+
+RENDERS = Path(__file__).resolve().parent.parent / "renders"
 
 DAY = 86400.0
 
@@ -236,6 +240,16 @@ def build(site: Site):
                 # The resizing proxy wraps the original: auc-pctr.c.yimg.jp/i/<host/path>?w=300... Link the original.
                 big = re.sub(r"^https://auc-pctr\.c\.yimg\.jp/i/", "https://", best["imageUrl"]).split("?")[0]
                 media[mid] = {"image": big, "thumb": best["imageUrl"], "source": "Yahoo Auctions listing"}
+
+    # Studio renders (pipeline/renders/<id>.jpg) win over any photo: uniform look across the app.
+    # Copied next to api/ so the link is relative and works on any host.
+    out = site.root / "renders"
+    for mid in stats:
+        src = RENDERS / f"{mid}.jpg"
+        if src.exists():
+            out.mkdir(exist_ok=True)
+            shutil.copy2(src, out / src.name)
+            media[mid] = {"image": f"../renders/{src.name}", "thumb": f"../renders/{src.name}", "source": "Studio render"}
 
     def card(m):
         s = stats[m["id"]][1]

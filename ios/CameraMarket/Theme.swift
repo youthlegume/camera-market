@@ -136,6 +136,13 @@ struct RemoteImage: View {
     var mode: ContentMode = .fit
     @State private var image: UIImage?
 
+    /// Absolute links load as is; relative ones (our studio renders) resolve against the data folder.
+    static func resolve(_ s: String) -> URL? {
+        if s.hasPrefix("http") { return URL(string: s) }
+        let base = UserDefaults.standard.string(forKey: "baseURL") ?? MarketStore.defaultBase
+        return URL(string: s, relativeTo: URL(string: base + "/"))?.absoluteURL
+    }
+
     var body: some View {
         ZStack {
             if let image {
@@ -149,7 +156,7 @@ struct RemoteImage: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .task(id: url) {
-            guard let url, let u = URL(string: url) else { return }
+            guard let url, let u = Self.resolve(url) else { return }
             let loaded = await ImageLoader.shared.image(u)
             withAnimation(.easeOut(duration: 0.2)) { image = loaded }
         }
