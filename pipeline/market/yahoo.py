@@ -18,7 +18,7 @@ KEEP = ("auctionId", "title", "price", "bidCount", "endTime", "itemCondition", "
         "isFixedPrice", "buyNowPrice", "imageUrl")
 
 
-def _get(url: str, tries: int = 3) -> dict | None:
+def _get(url: str, tries: int = 5) -> dict | None:
     for attempt in range(tries):
         try:
             req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept-Language": "ja"})
@@ -32,7 +32,7 @@ def _get(url: str, tries: int = 3) -> dict | None:
             return listing
         except Exception as e:  # network errors, throttling pages, layout changes
             err = e
-            time.sleep(5 * (attempt + 1))
+            time.sleep(15 * (attempt + 1))  # Yahoo answers bursts with 500s
     STATS["failed"] += 1
     if STATS["failed"] <= 5:
         print(f"fetch failed: {type(err).__name__}: {err} ({url[:90]})", flush=True)

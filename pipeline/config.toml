@@ -12,6 +12,6 @@ us_tariff_pct = 15           # tariff on the item price; the $800 de minimis exe
 fallback_jpy_per_usd = 155.0
 
 [fetch]
-threads = 6
+threads = 3
 pause_seconds = 1.5
 history_days = 210           # sales older than this are dropped
