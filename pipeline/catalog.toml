@@ -1,418 +1,608 @@
-# The models the app tracks, across Japan, Europe and the US. Each one gets a studio
-# side-profile image (white cyc) in the app, keyed by `id`.
+# Camera models the market tracks.
 #
-# watchlist.toml holds the scraping rules and value bands; a model moves there once a
-# source that lists it is wired up (JDM sources exist today; Euro and US ones don't yet).
-#
-# `why`: the arbitrage angle in a line. `color`: the paint used for the studio image.
+# q        Yahoo Auctions search words (Japanese sellers mostly write the model code in Latin letters)
+# cat      Yahoo category: 23640 film cameras, 2084261633 digital cameras
+# inc      the title must contain one of these (case-insensitive) to count as this model
+# exc      the title must contain none of these
+# wiki     English Wikipedia page used for the product photo
+# tag      Flickr tag for the "Shot on" gallery
+# year     launch year
+# lists    collections the model belongs to
 
-# ── Japan ──────────────────────────────────────────────────────────────────────
+[[model]]
+id = "contax-t2"
+name = "Contax T2"
+type = "Point-and-shoot"
+year = 1990
+q = "contax t2"
+cat = 23640
+inc = ["T2", "T-2", "T２"]
+exc = ["T2X", "TVS"]
+wiki = "Contax_T"
+tag = "contaxt2"
+lists = ["Premium compacts", "35mm film", "Zeiss lenses", "Titanium bodies"]
 
-[[car]]
-id = "r32-gtr"
-name = "Nissan Skyline GT-R"
-chassis = "R32"
-years = [1989, 1994]
-region = "jdm"
-color = "gunmetal grey"
-why = "Godzilla. Japan prices still trail US auction results."
+[[model]]
+id = "contax-t3"
+name = "Contax T3"
+type = "Point-and-shoot"
+year = 2001
+q = "contax t3"
+cat = 23640
+inc = ["T3", "T-3", "T３"]
+exc = ["TVS"]
+wiki = "Contax_T"
+tag = "contaxt3"
+lists = ["Premium compacts", "35mm film", "Zeiss lenses", "Titanium bodies"]
 
-[[car]]
-id = "r33-gtr"
-name = "Nissan Skyline GT-R"
-chassis = "R33"
-years = [1995, 1998]
-region = "jdm"
-color = "midnight purple"
-why = "Cheapest way into an RB26 GT-R after the R32."
+[[model]]
+id = "contax-tvs"
+name = "Contax TVS"
+type = "Point-and-shoot"
+year = 1993
+q = "contax tvs"
+cat = 23640
+inc = ["TVS"]
+exc = ["TVSII", "TVS II", "TVS2", "TVS III", "TVSIII", "TVS3", "DIGITAL"]
+wiki = "Contax_T"
+tag = "contaxtvs"
+lists = ["Premium compacts", "35mm film", "Zeiss lenses", "Titanium bodies"]
 
-[[car]]
-id = "r34-gtt"
-name = "Nissan Skyline 25GT-T"
-chassis = "R34"
-years = [1998, 2002]
-region = "jdm"
-color = "silver"
-why = "R34 shape without GT-R money; 2002 cars come of age in 2027."
+[[model]]
+id = "contax-g2"
+name = "Contax G2"
+type = "Rangefinder"
+year = 1996
+q = "contax g2"
+cat = 23640
+inc = ["G2"]
+exc = []
+wiki = "Contax_G"
+tag = "contaxg2"
+lists = ["Rangefinders", "35mm film", "Zeiss lenses", "Titanium bodies"]
 
-[[car]]
-id = "s15"
-name = "Nissan Silvia Spec-R"
-chassis = "S15"
-years = [1999, 2002]
-region = "jdm"
-color = "white"
-why = "Never sold in the US; late cars turning 25 now."
+[[model]]
+id = "ricoh-gr1"
+name = "Ricoh GR1"
+type = "Point-and-shoot"
+year = 1996
+q = "ricoh gr1"
+cat = 23640
+inc = ["GR1", "GR-1"]
+exc = ["GR1v", "GR1V", "GR1s", "GR1S", "GR10"]
+wiki = "Ricoh_GR_film_cameras"
+tag = "ricohgr1"
+lists = ["Premium compacts", "35mm film"]
 
-[[car]]
-id = "s14"
-name = "Nissan Silvia K's"
-chassis = "S14"
-years = [1993, 1998]
-region = "jdm"
-color = "black"
-why = "SR20DET drift staple, cheaper than S15."
+[[model]]
+id = "ricoh-gr1v"
+name = "Ricoh GR1v"
+type = "Point-and-shoot"
+year = 2001
+q = "ricoh gr1v"
+cat = 23640
+inc = ["GR1v", "GR1V"]
+exc = []
+wiki = "Ricoh_GR_film_cameras"
+tag = "ricohgr1v"
+lists = ["Premium compacts", "35mm film"]
 
-[[car]]
-id = "jza80"
-name = "Toyota Supra RZ"
-chassis = "A80"
-years = [1993, 2002]
-region = "jdm"
-color = "bright red"
-why = "Blue-chip; JDM RZ six-speeds undercut US-spec turbo cars."
+[[model]]
+id = "olympus-mju-ii"
+name = "Olympus mju II"
+type = "Point-and-shoot"
+year = 1997
+q = "olympus μ-ii"
+cat = 23640
+inc = ["μ-II", "μ-ii", "μII", "mju", "ミュー"]
+exc = ["ZOOM", "ズーム", "μ-III", "μIII"]
+wiki = "Olympus_mju_II"
+tag = "olympusmjuii"
+lists = ["Point-and-shoot", "35mm film", "Under $500"]
 
-[[car]]
-id = "jzx100"
-name = "Toyota Chaser Tourer V"
-chassis = "JZX100"
-years = [1996, 2001]
-region = "jdm"
-color = "pearl white"
-why = "1JZ four-door, huge US demand, still cheap at auction."
+[[model]]
+id = "olympus-xa"
+name = "Olympus XA"
+type = "Rangefinder"
+year = 1979
+q = "olympus xa"
+cat = 23640
+inc = ["XA"]
+exc = ["XA2", "XA3", "XA4", "XA1", "XA-2", "XA-3", "XA-4", "XA-1"]
+wiki = "Olympus_XA"
+tag = "olympusxa"
+lists = ["Rangefinders", "35mm film", "Under $500"]
 
-[[car]]
-id = "jzs161"
-name = "Toyota Aristo V300"
-chassis = "JZS161"
-years = [1997, 2004]
-region = "jdm"
-color = "black"
-why = "2JZ-GTE sleeper; early cars just eligible, prices rising."
+[[model]]
+id = "konica-big-mini"
+name = "Konica Big Mini"
+type = "Point-and-shoot"
+year = 1989
+q = "konica big mini"
+cat = 23640
+inc = ["big mini", "bigmini", "ビッグミニ"]
+exc = []
+wiki = "Konica_Big_Mini"
+tag = "konicabigmini"
+lists = ["Point-and-shoot", "35mm film", "Under $500"]
 
-[[car]]
-id = "fd3s"
-name = "Mazda RX-7 Type R"
-chassis = "FD3S"
-years = [1992, 2002]
-region = "jdm"
-color = "competition yellow"
-why = "Late Series 8 cars coming of age, never sold in the US."
+[[model]]
+id = "konica-hexar-af"
+name = "Konica Hexar AF"
+type = "Point-and-shoot"
+year = 1993
+q = "konica hexar"
+cat = 23640
+inc = ["HEXAR", "ヘキサー"]
+exc = ["RF", "レンズ"]
+wiki = "Konica_Hexar"
+tag = "konicahexar"
+lists = ["Premium compacts", "35mm film"]
 
-[[car]]
-id = "dc2-itr"
-name = "Honda Integra Type R"
-chassis = "DC2"
-years = [1995, 2001]
-region = "jdm"
-color = "championship white"
-why = "JDM 96-spec cars cost less than clean US ITRs."
+[[model]]
+id = "nikon-35ti"
+name = "Nikon 35Ti"
+type = "Point-and-shoot"
+year = 1993
+q = "nikon 35ti"
+cat = 23640
+inc = ["35Ti", "35TI"]
+exc = []
+wiki = "Nikon_35Ti"
+tag = "nikon35ti"
+lists = ["Premium compacts", "35mm film", "Titanium bodies"]
 
-[[car]]
-id = "ek9"
-name = "Honda Civic Type R"
-chassis = "EK9"
-years = [1997, 2000]
-region = "jdm"
-color = "championship white"
-why = "First Type R Civic, never sold in the US."
+[[model]]
+id = "nikon-28ti"
+name = "Nikon 28Ti"
+type = "Point-and-shoot"
+year = 1994
+q = "nikon 28ti"
+cat = 23640
+inc = ["28Ti", "28TI"]
+exc = []
+wiki = "Nikon_28Ti"
+tag = "nikon28ti"
+lists = ["Premium compacts", "35mm film", "Titanium bodies"]
 
-[[car]]
-id = "evo6"
-name = "Mitsubishi Lancer Evolution VI"
-chassis = "CP9A"
-years = [1999, 2001]
-region = "jdm"
-color = "red"
-why = "Tommi Makinen edition demand; never sold in the US."
+[[model]]
+id = "minolta-tc-1"
+name = "Minolta TC-1"
+type = "Point-and-shoot"
+year = 1996
+q = "minolta tc-1"
+cat = 23640
+inc = ["TC-1", "TC1"]
+exc = []
+wiki = "Minolta_TC-1"
+tag = "minoltatc1"
+lists = ["Premium compacts", "35mm film", "Titanium bodies"]
 
-[[car]]
-id = "evo7"
-name = "Mitsubishi Lancer Evolution VII"
-chassis = "CT9A"
-years = [2001, 2003]
-region = "jdm"
-color = "white"
-why = "Coming of age through 2028; US never got the VII."
+[[model]]
+id = "leica-minilux"
+name = "Leica Minilux"
+type = "Point-and-shoot"
+year = 1995
+q = "leica minilux"
+cat = 23640
+inc = ["minilux", "ミニルックス"]
+exc = ["ZOOM", "zoom", "ズーム", "DIGITAL"]
+wiki = "Leica_Minilux"
+tag = "leicaminilux"
+lists = ["Premium compacts", "35mm film", "Leica"]
 
-[[car]]
-id = "gc8-sti"
-name = "Subaru Impreza WRX STI"
-chassis = "GC8"
-years = [1994, 2000]
-region = "jdm"
-color = "world rally blue"
-why = "Rally icon; JDM STI versions far cheaper than US restomods."
+[[model]]
+id = "fujifilm-klasse"
+name = "Fujifilm Klasse"
+type = "Point-and-shoot"
+year = 2001
+q = "fujifilm klasse"
+cat = 23640
+inc = ["klasse", "クラッセ"]
+exc = []
+wiki = "Fujifilm_Klasse"
+tag = "fujifilmklasse"
+lists = ["Premium compacts", "35mm film"]
 
-[[car]]
-id = "gdb-sti"
-name = "Subaru Impreza WRX STI"
-chassis = "GDB"
-years = [2000, 2007]
-region = "jdm"
-color = "world rally blue"
-why = "Bugeye and blobeye STIs turning 25 now."
+[[model]]
+id = "yashica-t4"
+name = "Yashica T4"
+type = "Point-and-shoot"
+year = 1990
+q = "yashica t4"
+cat = 23640
+inc = ["T4", "T-4"]
+exc = []
+wiki = "Yashica_T4"
+tag = "yashicat4"
+lists = ["Point-and-shoot", "35mm film", "Zeiss lenses"]
 
-[[car]]
-id = "st205"
-name = "Toyota Celica GT-Four"
-chassis = "ST205"
-years = [1994, 1999]
-region = "jdm"
-color = "white"
-why = "WRC homologation, cheap for what it is."
+[[model]]
+id = "leica-m6"
+name = "Leica M6"
+type = "Rangefinder"
+year = 1984
+q = "leica m6"
+cat = 23640
+inc = ["M6"]
+exc = ["M6J", "レンズのみ"]
+wiki = "Leica_M6"
+tag = "leicam6"
+lists = ["Rangefinders", "35mm film", "Leica"]
 
-[[car]]
-id = "lc80"
-name = "Toyota Land Cruiser 80"
-chassis = "HDJ81"
-years = [1990, 1997]
-region = "jdm"
-color = "beige"
-why = "Diesel 1HD-T, a diesel the US never got."
+[[model]]
+id = "nikon-fm2"
+name = "Nikon FM2"
+type = "SLR"
+year = 1982
+q = "nikon fm2"
+cat = 23640
+inc = ["FM2"]
+exc = []
+wiki = "Nikon_FM2"
+tag = "nikonfm2"
+lists = ["SLRs", "35mm film", "Under $500"]
 
-[[car]]
-id = "cappuccino"
-name = "Suzuki Cappuccino"
-chassis = "EA11R"
-years = [1991, 1997]
-region = "jdm"
-color = "red"
-why = "Kei roadster; low entry price, steady US demand."
+[[model]]
+id = "nikon-f3"
+name = "Nikon F3"
+type = "SLR"
+year = 1980
+q = "nikon f3"
+cat = 23640
+inc = ["F3"]
+exc = []
+wiki = "Nikon_F3"
+tag = "nikonf3"
+lists = ["SLRs", "35mm film", "Under $500"]
 
-# ── Europe ─────────────────────────────────────────────────────────────────────
+[[model]]
+id = "canon-ae-1"
+name = "Canon AE-1"
+type = "SLR"
+year = 1976
+q = "canon ae-1"
+cat = 23640
+inc = ["AE-1", "AE1"]
+exc = ["PROGRAM", "Program", "program", "プログラム", "AE-1P"]
+wiki = "Canon_AE-1"
+tag = "canonae1"
+lists = ["SLRs", "35mm film", "Under $500"]
 
-[[car]]
-id = "e30-m3"
-name = "BMW M3"
-chassis = "E30"
-years = [1986, 1991]
-region = "euro"
-color = "alpine white"
-why = "Euro Evo and Sport Evo cars that never reached the US."
+[[model]]
+id = "pentax-mx"
+name = "Pentax MX"
+type = "SLR"
+year = 1976
+q = "pentax mx"
+cat = 23640
+inc = ["MX"]
+exc = []
+wiki = "Pentax_MX"
+tag = "pentaxmx"
+lists = ["SLRs", "35mm film", "Under $500"]
 
-[[car]]
-id = "e36-m3-euro"
-name = "BMW M3 Euro"
-chassis = "E36"
-years = [1992, 1999]
-region = "euro"
-color = "estoril blue"
-why = "Euro S50 and S50B32 engines; US cars got a detuned motor."
+[[model]]
+id = "pentax-67"
+name = "Pentax 67"
+type = "Medium format"
+year = 1969
+q = "pentax 67"
+cat = 23640
+inc = ["67"]
+exc = ["67II", "67 II", "645"]
+wiki = "Pentax_67"
+tag = "pentax67"
+lists = ["Medium format", "120 film"]
 
-[[car]]
-id = "e39-m5"
-name = "BMW M5"
-chassis = "E39"
-years = [1998, 2003]
-region = "euro"
-color = "titanium silver"
-why = "Analog V8 super sedan; values climbing fast."
+[[model]]
+id = "mamiya-7"
+name = "Mamiya 7"
+type = "Medium format"
+year = 1995
+q = "mamiya 7"
+cat = 23640
+inc = ["mamiya 7", "mamiya7", "マミヤ 7", "マミヤ7", "7II"]
+exc = ["RZ", "RB", "645", "C330", "C220"]
+wiki = "Mamiya_7"
+tag = "mamiya7"
+lists = ["Medium format", "Rangefinders", "120 film"]
 
-[[car]]
-id = "z3m-coupe"
-name = "BMW Z3 M Coupé"
-chassis = "E36/8"
-years = [1998, 2002]
-region = "euro"
-color = "imola red"
-why = "Euro S50B32 cars importable; tiny production."
+[[model]]
+id = "mamiya-rz67"
+name = "Mamiya RZ67"
+type = "Medium format"
+year = 1982
+q = "mamiya rz67"
+cat = 23640
+inc = ["RZ67", "RZ 67"]
+exc = []
+wiki = "Mamiya_RZ67"
+tag = "mamiyarz67"
+lists = ["Medium format", "120 film"]
 
-[[car]]
-id = "190e-evo"
-name = "Mercedes-Benz 190E 2.5-16"
-chassis = "W201"
-years = [1988, 1993]
-region = "euro"
-color = "blue-black"
-why = "DTM homologation; Euro cars cheaper than US imports."
+[[model]]
+id = "hasselblad-500cm"
+name = "Hasselblad 500C/M"
+type = "Medium format"
+year = 1970
+q = "hasselblad 500cm"
+cat = 23640
+inc = ["500CM", "500C/M", "500 C/M"]
+exc = []
+wiki = "Hasselblad_500C/M"
+tag = "hasselblad500cm"
+lists = ["Medium format", "120 film"]
 
-[[car]]
-id = "500e"
-name = "Mercedes-Benz 500E"
-chassis = "W124"
-years = [1991, 1995]
-region = "euro"
-color = "black"
-why = "Porsche-built V8 sedan; Euro E500 Limited the rare one."
+[[model]]
+id = "fujifilm-ga645"
+name = "Fujifilm GA645"
+type = "Medium format"
+year = 1995
+q = "fujifilm ga645"
+cat = 23640
+inc = ["GA645"]
+exc = []
+wiki = "Fujifilm_GA645"
+tag = "fujifilmga645"
+lists = ["Medium format", "Point-and-shoot", "120 film"]
 
-[[car]]
-id = "964"
-name = "Porsche 911 Carrera"
-chassis = "964"
-years = [1989, 1994]
-region = "euro"
-color = "guards red"
-why = "Euro cars often cheaper and better optioned."
+[[model]]
+id = "fujifilm-gw690"
+name = "Fujifilm GW690"
+type = "Medium format"
+year = 1978
+q = "fujica gw690"
+cat = 23640
+inc = ["GW690", "GSW690"]
+exc = []
+wiki = "Fujica_GW690"
+tag = "fujigw690"
+lists = ["Medium format", "Rangefinders", "120 film"]
 
-[[car]]
-id = "996"
-name = "Porsche 911 Carrera"
-chassis = "996"
-years = [1997, 2004]
-region = "euro"
-color = "arctic silver"
-why = "Cheapest water-cooled 911; prices turning upward."
+[[model]]
+id = "fujifilm-x100v"
+name = "Fujifilm X100V"
+type = "Fixed-lens digital"
+year = 2020
+q = "x100v"
+cat = 2084261633
+inc = ["X100V"]
+exc = ["X100VI"]
+wiki = "Fujifilm_X100V"
+tag = "x100v"
+lists = ["Fixed-lens digital", "Digital"]
 
-[[car]]
-id = "rs4-b5"
-name = "Audi RS4 Avant"
-chassis = "B5"
-years = [2000, 2001]
-region = "euro"
-color = "nogaro blue"
-why = "Never sold in the US, now 25-year eligible. A cult wagon."
+[[model]]
+id = "fujifilm-x100vi"
+name = "Fujifilm X100VI"
+type = "Fixed-lens digital"
+year = 2024
+q = "x100vi"
+cat = 2084261633
+inc = ["X100VI"]
+exc = []
+wiki = "Fujifilm_X100VI"
+tag = "x100vi"
+lists = ["Fixed-lens digital", "Digital"]
 
-[[car]]
-id = "golf-r32"
-name = "Volkswagen Golf R32"
-chassis = "Mk4"
-years = [2002, 2004]
-region = "euro"
-color = "deep blue pearl"
-why = "Euro three-door and early cars coming of age; US-spec rising."
+[[model]]
+id = "fujifilm-x100f"
+name = "Fujifilm X100F"
+type = "Fixed-lens digital"
+year = 2017
+q = "x100f"
+cat = 2084261633
+inc = ["X100F"]
+exc = []
+wiki = "Fujifilm_X100F"
+tag = "x100f"
+lists = ["Fixed-lens digital", "Digital"]
 
-[[car]]
-id = "delta-integrale"
-name = "Lancia Delta HF Integrale"
-chassis = "831"
-years = [1987, 1994]
-region = "euro"
-color = "rosso monza red"
-why = "Rally legend never sold in the US."
+[[model]]
+id = "fujifilm-x100s"
+name = "Fujifilm X100S"
+type = "Fixed-lens digital"
+year = 2013
+q = "x100s"
+cat = 2084261633
+inc = ["X100S"]
+exc = []
+wiki = "Fujifilm_X100S"
+tag = "x100s"
+lists = ["Fixed-lens digital", "Digital", "Under $500"]
 
-[[car]]
-id = "205-gti"
-name = "Peugeot 205 GTI"
-chassis = "20C"
-years = [1984, 1994]
-region = "euro"
-color = "cherry red"
-why = "Hot-hatch icon, cheap in Europe, rare in the US."
+[[model]]
+id = "fujifilm-x-t30"
+name = "Fujifilm X-T30"
+type = "Mirrorless"
+year = 2019
+q = "x-t30"
+cat = 2084261633
+inc = ["X-T30", "XT30"]
+exc = []
+wiki = "Fujifilm_X-T30"
+tag = "xt30"
+lists = ["Mirrorless", "Digital"]
 
-[[car]]
-id = "clio-v6"
-name = "Renault Clio V6"
-chassis = "Phase 1"
-years = [2001, 2005]
-region = "euro"
-color = "sport blue"
-why = "Mid-engine V6 hatch, just turning 25. Prediction pick."
+[[model]]
+id = "fujifilm-x-e4"
+name = "Fujifilm X-E4"
+type = "Mirrorless"
+year = 2021
+q = "x-e4"
+cat = 2084261633
+inc = ["X-E4", "XE4"]
+exc = []
+wiki = "Fujifilm_X-E4"
+tag = "xe4"
+lists = ["Mirrorless", "Digital"]
 
-[[car]]
-id = "elise-s1"
-name = "Lotus Elise S1"
-chassis = "Series 1"
-years = [1996, 2001]
-region = "euro"
-color = "norfolk mustard yellow"
-why = "Never sold in the US; all are now eligible."
+[[model]]
+id = "ricoh-gr-iii"
+name = "Ricoh GR III"
+type = "Fixed-lens digital"
+year = 2019
+q = "ricoh gr iii"
+cat = 2084261633
+inc = ["GR III", "GRIII", "GR3"]
+exc = ["IIIx", "IIIX", "GR3x", "GR3X", "HDF"]
+wiki = "Ricoh_GR_III"
+tag = "ricohgriii"
+lists = ["Fixed-lens digital", "Digital", "Premium compacts"]
 
-[[car]]
-id = "defender-110"
-name = "Land Rover Defender 110"
-chassis = "L316"
-years = [1990, 2001]
-region = "euro"
-color = "coniston green"
-why = "Huge US import market; Euro diesels cheap at home."
+[[model]]
+id = "ricoh-gr-iiix"
+name = "Ricoh GR IIIx"
+type = "Fixed-lens digital"
+year = 2021
+q = "ricoh gr iiix"
+cat = 2084261633
+inc = ["IIIx", "IIIX", "GR3x", "GR3X"]
+exc = ["HDF"]
+wiki = "Ricoh_GR_III"
+tag = "ricohgriiix"
+lists = ["Fixed-lens digital", "Digital", "Premium compacts"]
 
-# ── America ────────────────────────────────────────────────────────────────────
+[[model]]
+id = "ricoh-gr-ii"
+name = "Ricoh GR II"
+type = "Fixed-lens digital"
+year = 2015
+q = "ricoh gr ii"
+cat = 2084261633
+inc = ["GR II", "GRII", "GR2"]
+exc = ["III", "GR3"]
+wiki = "Ricoh_GR_(large_sensor_compact_camera)"
+tag = "ricohgrii"
+lists = ["Fixed-lens digital", "Digital", "Under $500"]
 
-[[car]]
-id = "terminator"
-name = "Ford Mustang SVT Cobra"
-chassis = "SN95"
-years = [2003, 2004]
-region = "us"
-color = "black"
-why = "Supercharged Terminator; regional price gaps are wide."
+[[model]]
+id = "canon-g7x-ii"
+name = "Canon G7 X Mark II"
+type = "Pocket digital"
+year = 2016
+q = "g7x mark ii"
+cat = 2084261633
+inc = ["G7 X", "G7X"]
+exc = ["III", "Mark3", "MarkIII"]
+wiki = "Canon_PowerShot_G7_X_Mark_II"
+tag = "g7xmarkii"
+lists = ["Pocket digital", "Digital"]
 
-[[car]]
-id = "lightning"
-name = "Ford F-150 SVT Lightning"
-chassis = "Gen 2"
-years = [1999, 2004]
-region = "us"
-color = "true blue"
-why = "Supercharged sport truck with a growing following."
+[[model]]
+id = "canon-g7x-iii"
+name = "Canon G7 X Mark III"
+type = "Pocket digital"
+year = 2019
+q = "g7x mark iii"
+cat = 2084261633
+inc = ["III", "Mark3", "MarkIII"]
+exc = []
+wiki = "Canon_PowerShot_G7_X_Mark_III"
+tag = "g7xmarkiii"
+lists = ["Pocket digital", "Digital"]
 
-[[car]]
-id = "c5-z06"
-name = "Chevrolet Corvette Z06"
-chassis = "C5"
-years = [2001, 2004]
-region = "us"
-color = "millennium yellow"
-why = "LS6 bargain; strong export demand to Japan and Europe."
+[[model]]
+id = "sony-rx100-vii"
+name = "Sony RX100 VII"
+type = "Pocket digital"
+year = 2019
+q = "rx100m7"
+cat = 2084261633
+inc = ["RX100M7", "RX100 VII", "RX100VII", "M7"]
+exc = []
+wiki = "Sony_Cyber-shot_DSC-RX100_VII"
+tag = "rx100vii"
+lists = ["Pocket digital", "Digital"]
 
-[[car]]
-id = "c4-zr1"
-name = "Chevrolet Corvette ZR-1"
-chassis = "C4"
-years = [1990, 1995]
-region = "us"
-color = "bright red"
-why = "Lotus-designed LT5; undervalued against its rarity."
+[[model]]
+id = "sony-rx100-iii"
+name = "Sony RX100 III"
+type = "Pocket digital"
+year = 2014
+q = "rx100m3"
+cat = 2084261633
+inc = ["RX100M3", "RX100 III", "RX100III", "M3"]
+exc = []
+wiki = "Sony_Cyber-shot_DSC-RX100_III"
+tag = "rx100iii"
+lists = ["Pocket digital", "Digital", "Under $500"]
 
-[[car]]
-id = "ws6"
-name = "Pontiac Firebird Trans Am WS6"
-chassis = "4th gen"
-years = [1998, 2002]
-region = "us"
-color = "black"
-why = "LS1 Ram Air cars climbing, especially low-mile ones."
+[[model]]
+id = "leica-q2"
+name = "Leica Q2"
+type = "Fixed-lens digital"
+year = 2019
+q = "leica q2"
+cat = 2084261633
+inc = ["Q2"]
+exc = ["Q2 Monochrom", "MONOCHROM"]
+wiki = "Leica_Q2"
+tag = "leicaq2"
+lists = ["Fixed-lens digital", "Digital", "Leica"]
 
-[[car]]
-id = "grand-national"
-name = "Buick Grand National"
-chassis = "G-body"
-years = [1984, 1987]
-region = "us"
-color = "black"
-why = "Turbo V6 icon; condition drives huge price spreads."
+[[model]]
+id = "leica-q"
+name = "Leica Q"
+type = "Fixed-lens digital"
+year = 2015
+q = "leica q typ116"
+cat = 2084261633
+inc = ["Q", "116"]
+exc = ["Q2", "Q3"]
+wiki = "Leica_Q"
+tag = "leicaq"
+lists = ["Fixed-lens digital", "Digital", "Leica"]
 
-[[car]]
-id = "viper-gen2"
-name = "Dodge Viper GTS"
-chassis = "SR II"
-years = [1996, 2002]
-region = "us"
-color = "viper blue with white stripes"
-why = "Analog V10; manual-only, values firming up."
+[[model]]
+id = "olympus-pen-f"
+name = "Olympus PEN-F"
+type = "Mirrorless"
+year = 2016
+q = "olympus pen-f"
+cat = 2084261633
+inc = ["PEN-F", "PEN F", "PENF"]
+exc = []
+wiki = "Olympus_PEN-F"
+tag = "olympuspenf"
+lists = ["Mirrorless", "Digital"]
 
-[[car]]
-id = "xj"
-name = "Jeep Cherokee"
-chassis = "XJ"
-years = [1984, 2001]
-region = "us"
-color = "forest green"
-why = "Clean rust-free XJs in demand, export buyers too."
+[[model]]
+id = "fujifilm-f31fd"
+name = "Fujifilm FinePix F31fd"
+type = "Pocket digital"
+year = 2006
+q = "finepix f31fd"
+cat = 2084261633
+inc = ["F31"]
+exc = []
+wiki = "Fujifilm_FinePix_F31fd"
+tag = "f31fd"
+lists = ["Pocket digital", "Digital", "Y2K digicams", "Under $500"]
 
-[[car]]
-id = "typhoon"
-name = "GMC Typhoon"
-chassis = "GMT330"
-years = [1992, 1993]
-region = "us"
-color = "black"
-why = "Turbo AWD SUV, tiny production run."
+[[model]]
+id = "panasonic-lx100"
+name = "Panasonic LX100"
+type = "Pocket digital"
+year = 2014
+q = "lx100"
+cat = 2084261633
+inc = ["LX100"]
+exc = ["LX100M2", "LX100 II", "LX100II", "M2"]
+wiki = "Panasonic_Lumix_DMC-LX100"
+tag = "lx100"
+lists = ["Pocket digital", "Digital", "Under $500"]
 
-[[car]]
-id = "impala-ss"
-name = "Chevrolet Impala SS"
-chassis = "B-body"
-years = [1994, 1996]
-region = "us"
-color = "dark cherry metallic"
-why = "LT1 full-size; low-mile cars rising."
-
-[[car]]
-id = "cts-v-wagon"
-name = "Cadillac CTS-V Sport Wagon"
-chassis = "Gen 2"
-years = [2011, 2014]
-region = "us"
-color = "black diamond"
-why = "Manual supercharged wagon; future classic."
-
-[[car]]
-id = "g8-gxp"
-name = "Pontiac G8 GXP"
-chassis = "Zeta"
-years = [2009, 2009]
-region = "us"
-color = "liquid red"
-why = "1,800-odd built; manual cars appreciating."
+[[model]]
+id = "canon-s95"
+name = "Canon PowerShot S95"
+type = "Pocket digital"
+year = 2010
+q = "powershot s95"
+cat = 2084261633
+inc = ["S95"]
+exc = []
+wiki = "Canon_PowerShot_S95"
+tag = "canons95"
+lists = ["Pocket digital", "Digital", "Y2K digicams", "Under $500"]

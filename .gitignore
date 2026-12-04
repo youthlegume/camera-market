@@ -4,6 +4,7 @@ __pycache__/
 .venv/
 uv.lock
 ios/build/
-ios/CarArb.xcodeproj/
-ios/CarArb/Info.plist
+ios/CameraMarket.xcodeproj/
+ios/CameraMarket/Info.plist
 xcuserdata/
+site/

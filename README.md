@@ -1,66 +1,57 @@
-# car-arb (working name)
+# Camera Market (prototype)
 
-A daily feed of enthusiast cars for sale abroad that could be worth more in the US once
-landed. A Python pipeline scrapes listing sites with Firecrawl Local, scores each car against
-a watchlist, and writes `data/public/feed.json`. A SwiftUI app reads that feed.
+A stock-app view of the used camera market. Every day a job reads Japan's sold auction results
+(Yahoo Auctions), works out each model's price, trend, trading volume and bidding, writes a short
+recap with a Buy, Hold or Sell call, and publishes JSON. An iPhone app reads it.
 
 ```
-pipeline/   scrape → parse → match watchlist → landed cost, US value, 25-year check → feed.json
-ios/        SwiftUI app: Deals, New, Coming of age, All, Saved
-data/       scraped pages, SQLite history, the feed (gitignored)
-scripts/    launchd template for the daily run
+pipeline/   Yahoo sold + live listings → clean → stats, call, forecast, recap → site/api/*.json
+ios/        SwiftUI app: Market, Watchlist, Library, Search, a page per camera
+site/       gitignored here; it is the gh-pages branch (history in data/, the app's JSON in api/)
+.github/    the daily job that updates gh-pages
 ```
+
+## Data
+
+- **Sold prices**: Yahoo Auctions closed results, newest first, limited to the model's film or
+  digital camera category. Titles are filtered to camera bodies (no lenses, backs, cases,
+  manuals, catalogs, lots) and junk or for-parts listings are counted but kept out of prices.
+- **Price**: median of the last four weeks. Change is against the median 90 to 118 days ago.
+- **The call**: half price momentum, 30% change in bids per auction, minus 20% for rising supply,
+  scored 0 to 10. Thin data pulls the score toward Hold. It is a heuristic, not a backtested model.
+- **Forecast**: half the recent weekly trend carried 13 weeks, with a range from weekly noise.
+- **Landed price**: Buyee fees, domestic and international shipping and a 15% US tariff,
+  from `pipeline/config.toml`. Prototype estimates.
+- **Photos**: product shots from Wikipedia, else the most-watched recent listing's photo.
+  "Shot on" comes from Flickr's public tag feed (no key).
+- **For sale**: live Yahoo listings, linked through Buyee.
+
+Models live in `pipeline/catalog.toml`: search words, category, title include and exclude words,
+lists, Wikipedia page and Flickr tag.
 
 ## Run it
 
 ```sh
 cd pipeline
-uv run car-arb check     # fetch page one of every search, confirm each parses
-uv run car-arb run       # scrape, score, write ../data/public/feed.json
-uv run car-arb serve     # serve the feed on :8787 for the app
-uv run python -m unittest discover tests
+python3 -m market update                   # fetch new sales, live listings, photos; build api/
+python3 -m market update --models contax-t2 --max-pages 10
+python3 -m market build                    # rebuild api/ from stored data only
+cd ../site && python3 -m http.server 8000  # serve for the simulator
 ```
 
-`run` caches every page for the day under `data/raw/<date>/`, so reruns are free;
-`--refresh` refetches and `--offline` uses only the cache. `--models s15 jza80` and
-`--sources tcv` narrow a run.
+Yahoo pages take about 30 seconds each, so a full update with the default three pages per model
+takes ten to fifteen minutes on six threads.
 
-App: `cd ios && xcodegen generate && open CarArb.xcodeproj`, then run on a simulator
-(the default feed URL `http://localhost:8787/feed.json` works there). On a phone, set your
-Mac's name or IP in Settings, e.g. `http://my-mac.local:8787/feed.json`, and pick your team
-under Signing.
+## App
 
-Daily at 7:00: see the install line in `scripts/com.car-arb.daily.plist`.
+```sh
+cd ios && xcodegen generate && open CameraMarket.xcodeproj
+```
 
-## How a car is scored
+The app reads `https://youthlegume.github.io/camera-market/api` by default. Change it under the
+gear on Market, for example to `http://127.0.0.1:8000/api` in the simulator, or launch with
+`-baseURL <url>`.
 
-- **Match**: a listing joins a watchlist model by year range and chassis/trim patterns
-  (`pipeline/watchlist.toml`). Full-width Japanese text is folded to ASCII first.
-- **Landed cost**: price + inland + shipping + insurance + 2.5% duty + port/broker + delivery,
-  from `pipeline/config.toml`. CarFromJapan prices already include shipping to a US port.
-- **US value**: the trim's band from the watchlist, scaled for automatics and mileage. A car
-  whose trim the card doesn't state gets the conservative base band.
-- **Eligibility**: US 25-year rule from the registration month (unknown month = December).
-  Cars becoming legal within 18 months show as "Coming of age".
-- **Deal**: spread ≥ $3,000 and eligible now or soon.
-
-## Sources
-
-| Source | Origin | Price | Notes |
-|---|---|---|---|
-| TCV (tc-v.com) | Japan | FOB, USD | Chassis code and trim notes on the card |
-| CarFromJapan | Japan | C&F to a US port, USD | Card rarely states trim |
-| Nettiauto | Finland | Asking, EUR | Prices include Finnish VAT and car tax; small JDM import scene |
-
-Craigslist is a candidate next source. Facebook Marketplace needs a login and forbids
-scraping, so it's out for now.
-
-## Known gaps
-
-- **US values are placeholders.** Replace the bands with sold comps. Scraping Bring a Trailer
-  and Cars & Bids results per model is the obvious next step.
-- Trim is often missing from search cards; fetching the detail page for top candidates would
-  firm up the value.
-- Registration date stands in for manufacture date; confirm before buying.
-- Several sites forbid scraping in their terms. Keep volumes personal and slow
-  (`request_delay_s`).
+With a free Apple ID: pick your Personal Team under Signing, plug in the phone, Run. iOS expires
+free-team apps after 7 days, so run it again from Xcode each week. Watchlist and Library live on
+the phone and survive reinstalls from Xcode.

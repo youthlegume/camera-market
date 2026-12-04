@@ -1,0 +1,46 @@
+name: Daily market update
+
+# Most Yahoo Auctions end between 21:00 and 23:30 Japan time, so run just after midnight JST.
+on:
+  schedule:
+    - cron: "30 15 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: daily-market
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check out the published site (history + api)
+        uses: actions/checkout@v4
+        with:
+          ref: gh-pages
+          path: site
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Fetch sales, live listings and photos, then build
+        working-directory: pipeline
+        run: python -m market --site ../site update --max-pages 4
+
+      - name: Publish
+        working-directory: site
+        run: |
+          touch .nojekyll
+          git config user.name "market-bot"
+          git config user.email "market-bot@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet && exit 0
+          git commit -q -m "Market update $(date -u +%Y-%m-%d)"
+          git push
