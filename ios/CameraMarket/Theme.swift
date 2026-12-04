@@ -139,7 +139,8 @@ struct RemoteImage: View {
     var body: some View {
         ZStack {
             if let image {
-                Image(uiImage: image).resizable().aspectRatio(contentMode: mode)
+                // Clear base takes the offered size; the overlay fills it and is clipped to it.
+                Color.clear.overlay { Image(uiImage: image).resizable().aspectRatio(contentMode: mode) }.clipped()
             } else {
                 Image(systemName: "camera")
                     .font(.system(size: 28, weight: .light))
@@ -155,16 +156,31 @@ struct RemoteImage: View {
     }
 }
 
-/// Product photo on the soft grey tile.
+/// Fades the card surface over a photo so text placed on it stays readable.
+struct Scrim: View {
+    var edge: VerticalEdge = .top
+    var length: CGFloat = 0.45
+
+    var body: some View {
+        GeometryReader { g in
+            LinearGradient(colors: [Theme.surface.opacity(0.94), Theme.surface.opacity(0.7), Theme.surface.opacity(0)],
+                           startPoint: edge == .top ? .top : .bottom, endPoint: edge == .top ? .bottom : .top)
+                .frame(height: g.size.height * length)
+                .frame(maxHeight: .infinity, alignment: edge == .top ? .top : .bottom)
+        }
+        .allowsHitTesting(false)
+    }
+}
+
+/// Product photo filling a soft grey tile.
 struct PhotoTile: View {
     let url: String?
     var radius: CGFloat = 20
-    var inset: CGFloat = 8
 
     var body: some View {
         RoundedRectangle(cornerRadius: radius, style: .continuous)
             .fill(Theme.surface)
-            .overlay(RemoteImage(url: url).padding(inset))
+            .overlay(RemoteImage(url: url, mode: .fill))
             .clipShape(RoundedRectangle(cornerRadius: radius, style: .continuous))
     }
 }

@@ -36,7 +36,7 @@ struct ModelRow: View {
 
     var body: some View {
         HStack(spacing: 14) {
-            PhotoTile(url: card.thumb ?? card.image, radius: 18, inset: 6).frame(width: 56, height: 56)
+            PhotoTile(url: card.thumb ?? card.image, radius: 18).frame(width: 56, height: 56)
             VStack(alignment: .leading, spacing: 2) {
                 Text(card.name).font(.intern(17, .semibold)).foregroundStyle(Theme.ink).lineLimit(2).minimumScaleFactor(0.85)
                 Text(showCall ? card.call : card.type).font(.body).foregroundStyle(Theme.muted).lineLimit(1)
@@ -148,7 +148,9 @@ struct TopPick: View {
     var body: some View {
         ZStack(alignment: .topLeading) {
             RoundedRectangle(cornerRadius: 40, style: .continuous).fill(Theme.surface)
-            RemoteImage(url: card.image ?? card.thumb).padding(.horizontal, 48).padding(.top, 72).padding(.bottom, 24)
+            RemoteImage(url: card.image ?? card.thumb, mode: .fill)
+            Scrim(edge: .top, length: 0.45)
+            Scrim(edge: .bottom, length: 0.4)
             VStack(alignment: .leading, spacing: 2) {
                 Text("Top call this week").font(.body).foregroundStyle(Theme.muted)
                 Text(card.name).font(.heading).foregroundStyle(Theme.ink)

@@ -90,7 +90,7 @@ struct HoldingRow: View {
     var body: some View {
         let gain = card.priceUsd - holding.paidUsd
         HStack(spacing: 16) {
-            PhotoTile(url: card.thumb ?? card.image, radius: 18, inset: 6).frame(width: 56, height: 56)
+            PhotoTile(url: card.thumb ?? card.image, radius: 18).frame(width: 56, height: 56)
             VStack(alignment: .leading, spacing: 2) {
                 Text(card.name).font(.intern(17, .semibold)).foregroundStyle(Theme.ink).lineLimit(1)
                 Text("Paid \(Fmt.usd(holding.paidUsd)) · \(holding.grade)").font(.body).foregroundStyle(Theme.muted).lineLimit(1)

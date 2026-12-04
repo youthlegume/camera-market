@@ -63,8 +63,8 @@ struct ModelView: View {
     private func hero(_ d: ModelDetail) -> some View {
         ZStack(alignment: .topLeading) {
             RoundedRectangle(cornerRadius: 40, style: .continuous).fill(Theme.surface)
-            RemoteImage(url: d.image.image ?? d.image.thumb)
-                .padding(.horizontal, 28).padding(.top, 110).padding(.bottom, 28)
+            RemoteImage(url: d.image.image ?? d.image.thumb, mode: .fill)
+            Scrim(edge: .top, length: 0.42)
             VStack(alignment: .leading, spacing: 2) {
                 Text(d.model.name).font(.body).foregroundStyle(Theme.ink)
                 Text(Fmt.usd(d.stats.priceUsd)).font(.display).tracking(-1.3).foregroundStyle(Theme.ink)
@@ -293,7 +293,7 @@ struct ModelTile: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            PhotoTile(url: card.image ?? card.thumb, radius: 28, inset: 16).frame(width: 168, height: 168)
+            PhotoTile(url: card.image ?? card.thumb, radius: 28).frame(width: 168, height: 168)
             VStack(alignment: .leading, spacing: 2) {
                 Text(card.name).font(.body).foregroundStyle(Theme.ink).lineLimit(1)
                 HStack(spacing: 6) {
