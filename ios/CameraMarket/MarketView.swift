@@ -103,11 +103,12 @@ struct MarketView: View {
                     ScrollView(.horizontal) {
                         HStack(spacing: 8) {
                             ForEach(Filter.allCases) { f in
-                                Button { withAnimation(Motion.bounce) { filter = f } } label: { ChipButton(text: f.rawValue, selected: f == filter) }
+                                Button { filter = f } label: { ChipButton(text: f.rawValue, selected: f == filter) }
                                     .buttonStyle(.bouncy)
                             }
                         }
                         .padding(.horizontal, Theme.margin)
+                        .animation(Motion.bounce, value: filter)
                     }
                     .scrollIndicators(.hidden)
                     .padding(.top, 32)
@@ -117,6 +118,8 @@ struct MarketView: View {
                                 .reveal(i + 1)
                         }
                     }
+                    // A new list per filter: the rows bounce in fresh instead of the old ones sliding around.
+                    .id(filter)
                     .padding(.horizontal, Theme.margin)
                     .padding(.top, 24)
                     if let lists = market.market?.lists, !lists.isEmpty {

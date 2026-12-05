@@ -208,7 +208,7 @@ def live_listings(model: dict, items: list[dict], price_jpy: float | None, jpy: 
             "price_usd": price / jpy,
             "buy_now_usd": buy_now / jpy if buy_now else None,
             "landed_usd": landed_jpy(price, cfg) / jpy,
-            "vs_market": pct(price, price_jpy),
+            "vs_market": pct(price, price_jpy) if it.get("isFixedPrice") else None,  # a live bid is not a price yet
             "bids": it.get("bidCount"),
             "ends": it.get("endTime"),
             "grade": filters.grade(it),

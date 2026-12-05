@@ -188,7 +188,7 @@ struct ModelView: View {
 
     private func live(_ d: ModelDetail) -> some View {
         VStack(alignment: .leading, spacing: 16) {
-            SectionTitle(text: "For sale in Japan", trailing: "Landed price")
+            SectionTitle(text: "For sale in Japan", trailing: "Price in Japan")
             VStack(spacing: 20) {
                 ForEach(d.live.prefix(6)) { l in
                     Button { web = URL(string: l.url) } label: { ListingRow(listing: l) }.buttonStyle(.bouncy)
@@ -256,7 +256,7 @@ struct ModelView: View {
     }
 
     private func footer(_ d: ModelDetail) -> some View {
-        Text("Prices are Japan auction results from Yahoo Auctions over the last four weeks, converted at today's rate. Landed price adds proxy fees, shipping and a 15% US tariff. The call and forecast are a prototype model from price, bidding and supply. They are not advice.")
+        Text("Prices are Japan auction results from Yahoo Auctions over the last four weeks, converted at today's rate. Listings show the price in Japan; delivered adds proxy fees, shipping and a 15% US tariff. Auction prices are the current bid, not the final price. The call and forecast are a prototype model from price, bidding and supply. They are not advice.")
             .font(.caption).foregroundStyle(Theme.muted)
             .padding(.horizontal, Theme.margin)
     }
@@ -270,6 +270,17 @@ func shortName(_ name: String) -> String {
 struct ListingRow: View {
     let listing: LiveListing
 
+    private var isAuction: Bool { listing.kind == "Auction" }
+
+    /// Auctions: how live the bidding is. Buy now: just the condition.
+    private var detail: String {
+        guard isAuction else { return listing.grade }
+        let bids = listing.bids ?? 0
+        let ends = Fmt.ends(listing.ends)
+        return [listing.grade, bids == 1 ? "1 bid" : "\(bids) bids", ends.isEmpty ? nil : ends.lowercased()]
+            .compactMap { $0 }.joined(separator: " · ")
+    }
+
     var body: some View {
         HStack(spacing: 16) {
             RemoteImage(url: listing.image, mode: .fill)
@@ -278,17 +289,24 @@ struct ListingRow: View {
                 .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
             VStack(alignment: .leading, spacing: 2) {
                 Text(listing.title).font(.body).foregroundStyle(Theme.ink).lineLimit(1)
-                Text("\(listing.kind) · \(listing.grade) · \(Fmt.ends(listing.ends))")
-                    .font(.body).foregroundStyle(Theme.muted).lineLimit(1)
-                if let vs = listing.vsMarket {
-                    Text("\(Fmt.pct(vs)) vs market")
-                        .font(.intern(15, .semibold)).foregroundStyle(vs <= 0 ? Theme.blue : Theme.muted)
-                }
+                Text(detail).font(.body).foregroundStyle(Theme.muted).lineLimit(1)
+                delivered.font(.intern(15, .semibold)).lineLimit(1)
             }
             Spacer(minLength: 8)
-            Text(Fmt.usd(listing.landedUsd)).font(.intern(17, .semibold)).foregroundStyle(Theme.ink).monospacedDigit()
+            VStack(alignment: .trailing, spacing: 2) {
+                Text(Fmt.usd(listing.priceUsd)).font(.intern(17, .semibold)).foregroundStyle(Theme.ink).monospacedDigit()
+                Text(isAuction ? "Current bid" : "Buy now").font(.intern(13)).foregroundStyle(Theme.muted)
+            }
         }
         .contentShape(Rectangle())
+    }
+
+    /// Buy now prices are final, so they get a comparison to the market. A live bid only gets its all-in cost.
+    private var delivered: Text {
+        let cost = Text("\(Fmt.usd(listing.landedUsd)) delivered").foregroundStyle(Theme.muted)
+        guard !isAuction, let vs = listing.vsMarket else { return cost }
+        return Text("\(Fmt.pct(vs)) vs market").foregroundStyle(vs <= 0 ? Theme.blue : Theme.muted)
+            + Text(" · ").foregroundStyle(Theme.muted) + cost
     }
 }
 

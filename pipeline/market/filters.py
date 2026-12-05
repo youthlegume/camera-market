@@ -60,6 +60,8 @@ def is_body(item: dict, model: dict) -> bool:
         return False
     if any(norm(w).lower() in low for w in model["exc"]):
         return False
+    if any(re.search(r, title, re.I) for r in model.get("exc_re", [])):
+        return False  # a sibling model that shares the name, like the GA645Zi under the GA645
     return True
 
 
