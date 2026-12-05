@@ -42,7 +42,7 @@ struct PriceChart: View {
             chart.frame(height: 220)
             HStack(spacing: 4) {
                 ForEach(Range.allCases) { r in
-                    Button { withAnimation(.snappy) { range = r } } label: {
+                    Button { withAnimation(Motion.bounce) { range = r } } label: {
                         Text(r.rawValue)
                             .font(.intern(15, range == r ? .semibold : .medium))
                             .foregroundStyle(range == r ? Theme.ink : Theme.muted)
@@ -50,7 +50,7 @@ struct PriceChart: View {
                             .background(range == r ? Color.white : .clear, in: Capsule())
                             .shadow(color: .black.opacity(range == r ? 0.08 : 0), radius: 2, y: 1)
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.bouncy)
                 }
             }
             .padding(4)

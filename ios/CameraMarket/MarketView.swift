@@ -96,14 +96,15 @@ struct MarketView: View {
                     if let e = market.error { Text(e).font(.body).foregroundStyle(Theme.red).padding(.horizontal, Theme.margin).padding(.top, 8) }
                     if let pick = market.market?.models.filter({ $0.call == "Buy" }).max(by: { $0.score < $1.score }) {
                         NavigationLink(value: Route.model(pick.id)) { TopPick(card: pick) }
-                            .buttonStyle(.plain)
+                            .buttonStyle(BouncyButtonStyle(scale: 0.97))
+                            .reveal()
                             .padding(.top, 24)
                     }
                     ScrollView(.horizontal) {
                         HStack(spacing: 8) {
                             ForEach(Filter.allCases) { f in
-                                Button { withAnimation(.snappy) { filter = f } } label: { ChipButton(text: f.rawValue, selected: f == filter) }
-                                    .buttonStyle(.plain)
+                                Button { withAnimation(Motion.bounce) { filter = f } } label: { ChipButton(text: f.rawValue, selected: f == filter) }
+                                    .buttonStyle(.bouncy)
                             }
                         }
                         .padding(.horizontal, Theme.margin)
@@ -111,8 +112,9 @@ struct MarketView: View {
                     .scrollIndicators(.hidden)
                     .padding(.top, 32)
                     LazyVStack(spacing: 20) {
-                        ForEach(rows) { c in
-                            NavigationLink(value: Route.model(c.id)) { ModelRow(card: c, showCall: filter != .buy) }.buttonStyle(.plain)
+                        ForEach(Array(rows.enumerated()), id: \.element.id) { i, c in
+                            NavigationLink(value: Route.model(c.id)) { ModelRow(card: c, showCall: filter != .buy) }.buttonStyle(.bouncy)
+                                .reveal(i + 1)
                         }
                     }
                     .padding(.horizontal, Theme.margin)
@@ -121,7 +123,7 @@ struct MarketView: View {
                         SectionTitle(text: "Browse lists").padding(.top, 48)
                         FlowLayout(spacing: 8) {
                             ForEach(lists) { l in
-                                NavigationLink(value: Route.list(l.name)) { ChipButton(text: l.name, count: l.count) }.buttonStyle(.plain)
+                                NavigationLink(value: Route.list(l.name)) { ChipButton(text: l.name, count: l.count) }.buttonStyle(.bouncy)
                             }
                         }
                         .padding(.horizontal, Theme.margin).padding(.top, 16)
@@ -184,7 +186,9 @@ struct ListView: View {
             VStack(alignment: .leading, spacing: 0) {
                 ScreenHeader(title: name, subtitle: "\(cards.count) cameras, \(rising) rising over 3 months")
                 LazyVStack(spacing: 20) {
-                    ForEach(cards) { c in NavigationLink(value: Route.model(c.id)) { ModelRow(card: c, showCall: true) }.buttonStyle(.plain) }
+                    ForEach(Array(cards.enumerated()), id: \.element.id) { i, c in
+                        NavigationLink(value: Route.model(c.id)) { ModelRow(card: c, showCall: true) }.buttonStyle(.bouncy).reveal(i)
+                    }
                 }
                 .padding(.horizontal, Theme.margin).padding(.top, 32)
             }

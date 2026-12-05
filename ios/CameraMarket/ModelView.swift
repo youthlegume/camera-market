@@ -28,6 +28,8 @@ struct ModelView: View {
             ToolbarItem(placement: .topBarTrailing) {
                 Button { user.toggleWatch(id) } label: {
                     Image(systemName: user.isWatched(id) ? "bookmark.fill" : "bookmark").foregroundStyle(Theme.ink)
+                        .contentTransition(.symbolEffect(.replace))
+                        .symbolEffect(.bounce, value: user.isWatched(id))
                 }
             }
         }
@@ -44,9 +46,9 @@ struct ModelView: View {
     @ViewBuilder private func content(_ d: ModelDetail) -> some View {
         let s = d.stats
         VStack(alignment: .leading, spacing: 0) {
-            hero(d)
-            signal(d).padding(.top, 20)
-            actions.padding(.top, 20)
+            hero(d).reveal()
+            signal(d).padding(.top, 20).reveal(1)
+            actions.padding(.top, 20).reveal(2)
             recap(d).padding(.top, 40)
             calls(d).padding(.top, 32)
             PriceChart(weeks: d.weekly, forecast: s.forecast).padding(.top, 48)
@@ -112,6 +114,8 @@ struct ModelView: View {
         HStack(spacing: 12) {
             Button { user.toggleWatch(id) } label: {
                 Label(user.isWatched(id) ? "Watching" : "Watch", systemImage: user.isWatched(id) ? "bookmark.fill" : "bookmark")
+                    .contentTransition(.symbolEffect(.replace))
+                    .symbolEffect(.bounce, value: user.isWatched(id))
                     .font(.intern(17, .semibold)).foregroundStyle(Theme.ink)
                     .frame(maxWidth: .infinity).frame(height: 56)
                     .background(Theme.surface, in: Capsule())
@@ -123,7 +127,7 @@ struct ModelView: View {
                     .background(Theme.ink, in: Capsule())
             }
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.bouncy)
         .padding(.horizontal, Theme.margin)
     }
 
@@ -187,7 +191,7 @@ struct ModelView: View {
             SectionTitle(text: "For sale in Japan", trailing: "Landed price")
             VStack(spacing: 20) {
                 ForEach(d.live.prefix(6)) { l in
-                    Button { web = URL(string: l.url) } label: { ListingRow(listing: l) }.buttonStyle(.plain)
+                    Button { web = URL(string: l.url) } label: { ListingRow(listing: l) }.buttonStyle(.bouncy)
                 }
             }
             .padding(.horizontal, Theme.margin)
@@ -212,7 +216,7 @@ struct ModelView: View {
                                         .padding(12)
                                 }
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(.bouncy)
                     }
                 }
                 .padding(.horizontal, Theme.margin)
@@ -229,7 +233,7 @@ struct ModelView: View {
                     NavigationLink(value: Route.list(name)) {
                         ChipButton(text: name, count: market.market?.lists.first { $0.name == name }?.count)
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.bouncy)
                 }
             }
             .padding(.horizontal, Theme.margin)
@@ -242,7 +246,7 @@ struct ModelView: View {
             ScrollView(.horizontal) {
                 HStack(alignment: .top, spacing: 12) {
                     ForEach(d.similar) { c in
-                        NavigationLink(value: Route.model(c.id)) { ModelTile(card: c) }.buttonStyle(.plain)
+                        NavigationLink(value: Route.model(c.id)) { ModelTile(card: c) }.buttonStyle(.bouncy)
                     }
                 }
                 .padding(.horizontal, Theme.margin)

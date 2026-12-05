@@ -245,3 +245,52 @@ struct ChipButton: View {
         .background(selected ? Theme.ink : Theme.surface, in: Capsule())
     }
 }
+
+// MARK: Motion
+
+enum Motion {
+    /// Release and reveal spring: short, with a visible overshoot.
+    static let bounce = Animation.spring(response: 0.32, dampingFraction: 0.55)
+    /// Press-down spring: quick and firm.
+    static let press = Animation.spring(response: 0.16, dampingFraction: 0.8)
+}
+
+/// Squishes on press and springs back with a little overshoot.
+struct BouncyButtonStyle: ButtonStyle {
+    var scale: CGFloat = 0.95
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .scaleEffect(configuration.isPressed ? scale : 1)
+            .animation(configuration.isPressed ? Motion.press : Motion.bounce, value: configuration.isPressed)
+    }
+}
+
+extension ButtonStyle where Self == BouncyButtonStyle {
+    static var bouncy: BouncyButtonStyle { .init() }
+}
+
+/// Pops content in on first appearance: rises, scales up and settles with a bounce.
+struct Reveal: ViewModifier {
+    var delay: Double
+    @State private var shown = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    func body(content: Content) -> some View {
+        content
+            .opacity(shown ? 1 : 0)
+            .scaleEffect(shown || reduceMotion ? 1 : 0.94)
+            .offset(y: shown || reduceMotion ? 0 : 14)
+            .onAppear {
+                guard !shown else { return }
+                withAnimation(reduceMotion ? .easeOut(duration: 0.2) : Motion.bounce.delay(delay)) { shown = true }
+            }
+    }
+}
+
+extension View {
+    /// Staggers by index, capped so rows deep in a list never wait long.
+    func reveal(_ index: Int = 0) -> some View {
+        modifier(Reveal(delay: Double(min(index, 6)) * 0.035))
+    }
+}

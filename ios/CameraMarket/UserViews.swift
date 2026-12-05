@@ -16,7 +16,8 @@ struct WatchlistView: View {
                             ForEach(user.watchlist, id: \.self) { id in
                                 if let c = market.card(id) {
                                     NavigationLink(value: Route.model(id)) { ModelRow(card: c, showCall: true) }
-                                        .buttonStyle(.plain)
+                                        .buttonStyle(.bouncy)
+                                        .reveal(user.watchlist.firstIndex(of: id) ?? 0)
                                         .contextMenu { Button("Remove", role: .destructive) { user.toggleWatch(id) } }
                                 }
                             }
@@ -62,7 +63,8 @@ struct LibraryView: View {
                             ForEach(user.holdings) { h in
                                 if let c = market.card(h.modelId) {
                                     NavigationLink(value: Route.model(h.modelId)) { HoldingRow(holding: h, card: c) }
-                                        .buttonStyle(.plain)
+                                        .buttonStyle(.bouncy)
+                                        .reveal(user.holdings.firstIndex { $0.id == h.id } ?? 0)
                                         .contextMenu {
                                             Button("Edit") { editing = h }
                                             Button("Remove", role: .destructive) { user.holdings.removeAll { $0.id == h.id } }
@@ -145,7 +147,7 @@ struct AddHoldingSheet: View {
                     Text("Condition").font(.body).foregroundStyle(Theme.muted)
                     HStack(spacing: 8) {
                         ForEach(["Mint", "Excellent", "Good", "Fair"], id: \.self) { g in
-                            Button { grade = g } label: { ChipButton(text: g, selected: grade == g) }.buttonStyle(.plain)
+                            Button { grade = g } label: { ChipButton(text: g, selected: grade == g) }.buttonStyle(.bouncy)
                         }
                     }
                 }
@@ -164,7 +166,7 @@ struct AddHoldingSheet: View {
                     Text("Save").font(.intern(17, .semibold)).foregroundStyle(.white)
                         .frame(maxWidth: .infinity).frame(height: 56).background(Theme.ink, in: Capsule())
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.bouncy)
             }
             .padding(Theme.margin)
             .toolbar { ToolbarItem(placement: .topBarTrailing) { Button("Cancel") { dismiss() }.foregroundStyle(Theme.muted) } }
@@ -203,7 +205,7 @@ struct SearchView: View {
                     .background(Theme.surface, in: Capsule())
                     .padding(.horizontal, Theme.margin).padding(.top, 8)
                     LazyVStack(spacing: 20) {
-                        ForEach(results) { c in NavigationLink(value: Route.model(c.id)) { ModelRow(card: c) }.buttonStyle(.plain) }
+                        ForEach(results) { c in NavigationLink(value: Route.model(c.id)) { ModelRow(card: c) }.buttonStyle(.bouncy) }
                     }
                     .padding(.horizontal, Theme.margin).padding(.top, 24)
                 }
@@ -243,7 +245,7 @@ struct SettingsView: View {
                     .font(.intern(17, .semibold)).foregroundStyle(.white)
                     .frame(maxWidth: .infinity).frame(height: 56).background(Theme.ink, in: Capsule())
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.bouncy)
                 if let m = market.market {
                     Text("\(m.models.count) cameras · ¥\(Int(m.jpyPerUsd)) per dollar · built \(Fmt.ago(m.generated))\n\n\(m.note)")
                         .font(.caption).foregroundStyle(Theme.muted)
