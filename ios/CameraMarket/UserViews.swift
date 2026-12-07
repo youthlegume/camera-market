@@ -1,40 +1,7 @@
 import SwiftUI
 
-struct WatchlistView: View {
-    @Environment(MarketStore.self) private var market
-    @Environment(UserStore.self) private var user
-
-    var body: some View {
-        NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 0) {
-                    ScreenHeader(title: "Watchlist", subtitle: user.watchlist.isEmpty ? nil : "\(user.watchlist.count) cameras").padding(.top, 8)
-                    if user.watchlist.isEmpty {
-                        EmptyNote(text: "Tap Watch on any camera to follow its price and call here.")
-                    } else {
-                        LazyVStack(spacing: 20) {
-                            ForEach(user.watchlist, id: \.self) { id in
-                                if let c = market.card(id) {
-                                    NavigationLink(value: Route.model(id)) { ModelRow(card: c, showCall: true) }
-                                        .buttonStyle(.bouncy)
-                                        .reveal(user.watchlist.firstIndex(of: id) ?? 0)
-                                        .contextMenu { Button("Remove", role: .destructive) { user.toggleWatch(id) } }
-                                }
-                            }
-                        }
-                        .padding(.horizontal, Theme.margin).padding(.top, 32)
-                    }
-                }
-                .padding(.bottom, 140)
-            }
-            .scrollIndicators(.hidden)
-            .refreshable { await market.refresh() }
-            .marketDestinations()
-        }
-    }
-}
-
-struct LibraryView: View {
+/// The cameras you own, with what they are worth now, and the ones you are watching.
+struct CollectionView: View {
     @Environment(MarketStore.self) private var market
     @Environment(UserStore.self) private var user
     @State private var editing: Holding?
@@ -46,25 +13,29 @@ struct LibraryView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text("Library").font(.body).foregroundStyle(Theme.muted)
-                        Text(Fmt.usd(value)).font(.display).tracking(-1.3).foregroundStyle(Theme.ink).monospacedDigit()
-                        if !user.holdings.isEmpty {
+                    if user.holdings.isEmpty {
+                        ScreenHeader(title: "Collection", subtitle: nil).padding(.top, 8)
+                    } else {
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text("Your collection").font(.body).foregroundStyle(Theme.muted)
+                            Text(Fmt.usd(value)).font(.display).tracking(-1.3).foregroundStyle(Theme.ink).monospacedDigit()
                             let gain = value - paid
                             Text("\(gain >= 0 ? "+" : "−")\(Fmt.usd(abs(gain))) (\(Fmt.pct(paid > 0 ? gain / paid : nil))) since you bought")
                                 .font(.intern(15, .semibold)).foregroundStyle(changeColor(gain))
                         }
+                        .padding(.horizontal, Theme.margin).padding(.top, 8)
                     }
-                    .padding(.horizontal, Theme.margin).padding(.top, 8)
-                    if user.holdings.isEmpty {
-                        EmptyNote(text: "Tap I own one on any camera to track what your collection is worth.")
-                    } else {
+                    if user.holdings.isEmpty && user.watchlist.isEmpty {
+                        EmptyNote(text: "Tap I own one on a camera to track what it's worth, or Watch to follow its price.")
+                    }
+                    if !user.holdings.isEmpty {
+                        SectionTitle(text: "Owned", trailing: "\(user.holdings.count)").padding(.top, 40)
                         LazyVStack(spacing: 20) {
-                            ForEach(user.holdings) { h in
+                            ForEach(Array(user.holdings.enumerated()), id: \.element.id) { i, h in
                                 if let c = market.card(h.modelId) {
                                     NavigationLink(value: Route.model(h.modelId)) { HoldingRow(holding: h, card: c) }
                                         .buttonStyle(.bouncy)
-                                        .reveal(user.holdings.firstIndex { $0.id == h.id } ?? 0)
+                                        .reveal(i)
                                         .contextMenu {
                                             Button("Edit") { editing = h }
                                             Button("Remove", role: .destructive) { user.holdings.removeAll { $0.id == h.id } }
@@ -72,7 +43,21 @@ struct LibraryView: View {
                                 }
                             }
                         }
-                        .padding(.horizontal, Theme.margin).padding(.top, 32)
+                        .padding(.horizontal, Theme.margin).padding(.top, 16)
+                    }
+                    if !user.watchlist.isEmpty {
+                        SectionTitle(text: "Watching", trailing: "\(user.watchlist.count)").padding(.top, 40)
+                        LazyVStack(spacing: 20) {
+                            ForEach(Array(user.watchlist.enumerated()), id: \.element) { i, id in
+                                if let c = market.card(id) {
+                                    NavigationLink(value: Route.model(id)) { ModelRow(card: c, showCall: true) }
+                                        .buttonStyle(.bouncy)
+                                        .reveal(user.holdings.count + i)
+                                        .contextMenu { Button("Stop watching", role: .destructive) { user.toggleWatch(id) } }
+                                }
+                            }
+                        }
+                        .padding(.horizontal, Theme.margin).padding(.top, 16)
                     }
                 }
                 .padding(.bottom, 140)

@@ -6,7 +6,7 @@ import json
 import re
 from pathlib import Path
 
-from . import analyze, update, yahoo
+from . import analyze, social, update, yahoo
 from .store import Site, catalog
 
 DEFAULT_SITE = Path(__file__).resolve().parents[2] / "site"
@@ -40,7 +40,10 @@ def main(argv=None):
     u.add_argument("--models", nargs="*")
     u.add_argument("--max-pages", type=int, default=3, help="sold pages per model, 100 results each")
     u.add_argument("--no-photos", action="store_true")
+    u.add_argument("--no-social", action="store_true", help="skip the TikTok buzz search (needs MONID_API_KEY)")
     sub.add_parser("build", help="rebuild api/ from stored data")
+    so = sub.add_parser("social", help="fetch TikTok buzz only, then build")
+    so.add_argument("--models", nargs="*")
     s = sub.add_parser("seed", help="import an earlier crawl directory")
     s.add_argument("src", type=Path)
     a = p.parse_args(argv)
@@ -49,6 +52,11 @@ def main(argv=None):
         update.run(site, a.models, a.max_pages, not a.no_photos)
         if yahoo.STATS["ok"] == 0:
             raise SystemExit("no Yahoo page loaded; the data was not refreshed")
+        if not a.no_social:
+            social.update(site, a.models)
+        analyze.build(site)
+    elif a.cmd == "social":
+        social.update(site, a.models)
         analyze.build(site)
     elif a.cmd == "build":
         analyze.build(site)

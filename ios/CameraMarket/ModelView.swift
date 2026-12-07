@@ -55,6 +55,7 @@ struct ModelView: View {
             numbers(s).padding(.top, 32)
             if !d.live.isEmpty { live(d).padding(.top, 48) }
             if !d.photos.isEmpty { shotOn(d).padding(.top, 48) }
+            if let so = d.social, so.videosMonth > 0 { tiktok(so).padding(.top, 48) }
             foundIn(d).padding(.top, 48)
             if !d.similar.isEmpty { similar(d).padding(.top, 48) }
             footer(d).padding(.top, 48).padding(.bottom, 140)
@@ -119,12 +120,14 @@ struct ModelView: View {
                     .font(.intern(17, .semibold)).foregroundStyle(Theme.ink)
                     .frame(maxWidth: .infinity).frame(height: 56)
                     .background(Theme.surface, in: Capsule())
+                    .contentShape(Capsule())
             }
             Button { addingHolding = true } label: {
                 Label(user.owns(id) ? "Add another" : "I own one", systemImage: "plus")
                     .font(.intern(17, .semibold)).foregroundStyle(.white)
                     .frame(maxWidth: .infinity).frame(height: 56)
-                    .background(Theme.ink, in: Capsule())
+                    .background(Theme.blue, in: Capsule())
+                    .contentShape(Capsule())
             }
         }
         .buttonStyle(.bouncy)
@@ -217,6 +220,45 @@ struct ModelView: View {
                                 }
                         }
                         .buttonStyle(.bouncy)
+                    }
+                }
+                .padding(.horizontal, Theme.margin)
+            }
+            .scrollIndicators(.hidden)
+        }
+    }
+
+    // What people are posting about it: one line of numbers, then the most watched recent videos.
+    private func tiktok(_ so: Social) -> some View {
+        VStack(alignment: .leading, spacing: 16) {
+            SectionTitle(text: "On TikTok", trailing: "Last 30 days")
+            HStack(alignment: .top, spacing: 16) {
+                stat("\(so.buzz)", "Buzz of 100")
+                stat(Fmt.count(so.viewsMonth), "Views")
+                stat("\(so.videosMonth)", so.videosMonth == 1 ? "New video" : "New videos")
+            }
+            .padding(.horizontal, Theme.margin)
+            ScrollView(.horizontal) {
+                HStack(spacing: 12) {
+                    ForEach(so.top) { v in
+                        Button { web = v.url.flatMap(URL.init(string:)) } label: {
+                            RemoteImage(url: v.thumb, mode: .fill)
+                                .frame(width: 140, height: 220)
+                                .background(Theme.surface)
+                                .clipShape(RoundedRectangle(cornerRadius: 28, style: .continuous))
+                                .overlay(alignment: .bottomLeading) {
+                                    HStack(spacing: 4) {
+                                        Image(systemName: "play.fill").font(.system(size: 10))
+                                        Text(Fmt.count(v.views)).monospacedDigit()
+                                    }
+                                    .font(.caption).foregroundStyle(Theme.ink)
+                                    .padding(.horizontal, 11).padding(.vertical, 7)
+                                    .background(.white.opacity(0.88), in: Capsule())
+                                    .padding(12)
+                                }
+                        }
+                        .buttonStyle(.bouncy)
+                        .accessibilityLabel("TikTok by \(v.author ?? "unknown"), \(Fmt.count(v.views)) views")
                     }
                 }
                 .padding(.horizontal, Theme.margin)

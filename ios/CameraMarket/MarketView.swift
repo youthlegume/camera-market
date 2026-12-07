@@ -33,13 +33,14 @@ struct ScreenHeader: View {
 struct ModelRow: View {
     let card: ModelCard
     var showCall = false
+    var note: String? = nil
 
     var body: some View {
         HStack(spacing: 14) {
             PhotoTile(url: card.thumb ?? card.image, radius: 18).frame(width: 56, height: 56)
             VStack(alignment: .leading, spacing: 2) {
                 Text(card.name).font(.intern(17, .semibold)).foregroundStyle(Theme.ink).lineLimit(2).minimumScaleFactor(0.85)
-                Text(showCall ? card.call : card.type).font(.body).foregroundStyle(Theme.muted).lineLimit(1)
+                Text(note ?? (showCall ? card.call : card.type)).font(.body).foregroundStyle(Theme.muted).lineLimit(1)
             }
             .layoutPriority(1)
             Spacer(minLength: 4)
@@ -61,7 +62,7 @@ struct MarketView: View {
     @State private var path: [Route] = []
 
     enum Filter: String, CaseIterable, Identifiable {
-        case rising = "Rising", falling = "Falling", buy = "Buy calls", traded = "Most traded", all = "All"
+        case rising = "Rising", trending = "Trending", falling = "Falling", buy = "Buy calls", traded = "Most traded", all = "All"
         var id: String { rawValue }
     }
 
@@ -69,6 +70,7 @@ struct MarketView: View {
         let all = market.market?.models ?? []
         switch filter {
         case .rising: return all.filter { ($0.changeQuarter ?? 0) > 0 }.sorted { ($0.changeQuarter ?? 0) > ($1.changeQuarter ?? 0) }
+        case .trending: return all.filter { ($0.buzz ?? 0) > 0 }.sorted { ($0.buzz ?? 0) > ($1.buzz ?? 0) }
         case .falling: return all.filter { ($0.changeQuarter ?? 0) < 0 }.sorted { ($0.changeQuarter ?? 0) < ($1.changeQuarter ?? 0) }
         case .buy: return all.filter { $0.call == "Buy" }.sorted { $0.score > $1.score }
         case .traded: return all.sorted { $0.salesWeek > $1.salesWeek }
@@ -76,23 +78,28 @@ struct MarketView: View {
         }
     }
 
-    private var updated: String {
-        guard let g = market.market?.generated else { return "Loading Japan sold prices" }
-        return "Japan sold prices, updated \(Fmt.ago(g))"
+    private var hasBuzz: Bool { market.market?.models.contains { ($0.buzz ?? 0) > 0 } ?? false }
+
+    private func buzzNote(_ c: ModelCard) -> String {
+        guard let w = c.buzzChangeWeek, w != 0 else { return "Buzz \(c.buzz ?? 0)" }
+        return "Buzz \(c.buzz ?? 0), \(w > 0 ? "up" : "down") \(abs(w)) this week"
     }
 
     var body: some View {
         NavigationStack(path: $path) {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
-                    HStack(alignment: .top) {
-                        ScreenHeader(title: "Market", subtitle: updated)
+                    // No page header: the tab bar says where you are. Settings sits alone in the corner.
+                    HStack {
+                        Spacer()
                         Button { settings = true } label: {
                             Image(systemName: "gearshape").font(.system(size: 20)).foregroundStyle(Theme.muted)
+                                .frame(width: 44, height: 44).contentShape(Rectangle())
                         }
-                        .padding(.trailing, Theme.margin).padding(.top, 8)
+                        .buttonStyle(.bouncy)
+                        .accessibilityLabel("Settings")
                     }
-                    .padding(.top, 8)
+                    .padding(.leading, Theme.margin).padding(.trailing, Theme.margin - 12)
                     if let e = market.error { Text(e).font(.body).foregroundStyle(Theme.red).padding(.horizontal, Theme.margin).padding(.top, 8) }
                     if let pick = market.market?.models.filter({ $0.call == "Buy" }).max(by: { $0.score < $1.score }) {
                         NavigationLink(value: Route.model(pick.id)) { TopPick(card: pick) }
@@ -102,7 +109,8 @@ struct MarketView: View {
                     }
                     ScrollView(.horizontal) {
                         HStack(spacing: 8) {
-                            ForEach(Filter.allCases) { f in
+                            // Trending appears once the data carries TikTok buzz.
+                            ForEach(Filter.allCases.filter { $0 != .trending || hasBuzz }) { f in
                                 Button { filter = f } label: { ChipButton(text: f.rawValue, selected: f == filter) }
                                     .buttonStyle(.bouncy)
                             }
@@ -111,10 +119,11 @@ struct MarketView: View {
                         .animation(Motion.bounce, value: filter)
                     }
                     .scrollIndicators(.hidden)
+                    .scrollClipDisabled() // chips can bounce past the row edge without being cut off
                     .padding(.top, 32)
                     LazyVStack(spacing: 20) {
                         ForEach(Array(rows.enumerated()), id: \.element.id) { i, c in
-                            NavigationLink(value: Route.model(c.id)) { ModelRow(card: c, showCall: filter != .buy) }.buttonStyle(.bouncy)
+                            NavigationLink(value: Route.model(c.id)) { ModelRow(card: c, showCall: filter != .buy, note: filter == .trending ? buzzNote(c) : nil) }.buttonStyle(.bouncy)
                                 .reveal(i + 1)
                         }
                     }
@@ -139,7 +148,8 @@ struct MarketView: View {
             .marketDestinations()
             .sheet(isPresented: $settings) { SettingsView() }
             .onAppear {
-                // Debug hook for screenshots: launch with -openModel <id>.
+                // Debug hooks for screenshots: launch with -openModel <id> or -filter <name>.
+                if let f = UserDefaults.standard.string(forKey: "filter").flatMap(Filter.init(rawValue:)) { filter = f }
                 if path.isEmpty, let id = UserDefaults.standard.string(forKey: "openModel") { path = [.model(id)] }
             }
         }
@@ -151,29 +161,28 @@ struct TopPick: View {
     let card: ModelCard
 
     var body: some View {
-        ZStack(alignment: .topLeading) {
-            RoundedRectangle(cornerRadius: 40, style: .continuous).fill(Theme.surface)
-            RemoteImage(url: card.image ?? card.thumb, mode: .fill)
-            Scrim(edge: .top, length: 0.45)
-            Scrim(edge: .bottom, length: 0.4)
-            VStack(alignment: .leading, spacing: 2) {
-                Text("Top call this week").font(.body).foregroundStyle(Theme.muted)
-                Text(card.name).font(.heading).foregroundStyle(Theme.ink)
-            }
-            .padding(24)
-            HStack { Spacer(); CallSticker(call: card.call, angle: 6) }.padding(24)
-            VStack {
-                Spacer()
-                HStack(alignment: .lastTextBaseline) {
-                    Text(Fmt.usd(card.priceUsd)).font(.title).foregroundStyle(Theme.ink).monospacedDigit()
-                    Spacer()
-                    Text(Fmt.pct(card.changeQuarter)).font(.intern(17, .semibold)).foregroundStyle(changeColor(card.changeQuarter))
+        // Renders sit on the same grey as the card, so the camera gets its own band between the text, no fade needed.
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(alignment: .top) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Top call this week").font(.body).foregroundStyle(Theme.muted)
+                    Text(card.name).font(.heading).foregroundStyle(Theme.ink)
                 }
-                .padding(24)
+                Spacer()
+                CallSticker(call: card.call, angle: 6)
+            }
+            RemoteImage(url: card.image ?? card.thumb, mode: .fit)
+                .frame(height: 200)
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 4)
+            HStack(alignment: .lastTextBaseline) {
+                Text(Fmt.usd(card.priceUsd)).font(.title).foregroundStyle(Theme.ink).monospacedDigit()
+                Spacer()
+                Text(Fmt.pct(card.changeQuarter)).font(.intern(17, .semibold)).foregroundStyle(changeColor(card.changeQuarter))
             }
         }
-        .frame(height: 300)
-        .clipShape(RoundedRectangle(cornerRadius: 40, style: .continuous))
+        .padding(24)
+        .background(Theme.surface, in: RoundedRectangle(cornerRadius: 40, style: .continuous))
         .padding(.horizontal, Theme.margin)
     }
 }

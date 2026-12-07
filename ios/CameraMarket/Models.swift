@@ -34,6 +34,8 @@ struct ModelCard: Codable, Sendable, Hashable, Identifiable {
     let forecastUsd: Double?
     let spark: [Double?]
     let landedUsd: Double?
+    let buzz: Int?
+    let buzzChangeWeek: Int?
 }
 
 struct ModelDetail: Codable, Sendable {
@@ -46,7 +48,27 @@ struct ModelDetail: Codable, Sendable {
     let live: [LiveListing]
     let recent: [RecentSale]
     let photos: [Photo]
+    let social: Social?
     let similar: [ModelCard]
+}
+
+/// TikTok attention over the last 30 days. Buzz ranks models 1-100 by views; 0 means no recent videos.
+struct Social: Codable, Sendable {
+    let videosMonth: Int
+    let viewsMonth: Int
+    let buzz: Int
+    let buzzChangeWeek: Int?
+    let top: [SocialVideo]
+}
+
+struct SocialVideo: Codable, Sendable, Identifiable {
+    let id: String
+    let url: String?
+    let author: String?
+    let text: String
+    let views: Int
+    let posted: String?
+    let thumb: String?
 }
 
 struct ModelInfo: Codable, Sendable {

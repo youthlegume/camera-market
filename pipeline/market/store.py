@@ -50,6 +50,12 @@ class Site:
     def save_photos(self, mid: str, photos: list[dict]):
         self._write(f"data/photos/{mid}.json", {"fetched": now_iso(), "photos": photos})
 
+    def social(self, mid: str) -> dict:
+        return self._read(f"data/social/{mid}.json", {})
+
+    def save_social(self, mid: str, rec: dict):
+        self._write(f"data/social/{mid}.json", rec)
+
     def media(self) -> dict:
         return self._read("data/media.json", {})
 

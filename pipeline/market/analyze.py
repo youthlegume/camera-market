@@ -12,7 +12,7 @@ from collections import Counter, defaultdict
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-from . import filters, yahoo
+from . import filters, social, yahoo
 from .store import Site, catalog, config, now_iso
 
 RENDERS = Path(__file__).resolve().parent.parent / "renders"
@@ -251,8 +251,11 @@ def build(site: Site):
             shutil.copy2(src, out / src.name)
             media[mid] = {"image": f"../renders/{src.name}", "thumb": f"../renders/{src.name}", "source": "Studio render"}
 
+    buzz = social.summarize(site, list(stats))
+
     def card(m):
         s = stats[m["id"]][1]
+        b = buzz.get(m["id"], {})
         img = media.get(m["id"], {})
         return {
             "id": m["id"], "name": m["name"], "type": m["type"], "year": m["year"], "lists": m["lists"],
@@ -260,6 +263,7 @@ def build(site: Site):
             "price_usd": s["price_usd"], "change_month": s["change_month"], "change_quarter": s["change_quarter"],
             "sales_week": s["sales_week"], "bids": s["bids"], "score": s["score"], "call": s["call"],
             "forecast_usd": s["forecast"]["usd"], "spark": s["spark"], "landed_usd": s["landed_usd"],
+            "buzz": b.get("buzz"), "buzz_change_week": b.get("buzz_change_week"),
         }
 
     cards = [card(m) for m in models if m["id"] in stats]
@@ -293,6 +297,7 @@ def build(site: Site):
                         "ended": r["endTime"], "grade": filters.grade(r), "image": r.get("imageUrl"),
                         "url": f"https://page.auctions.yahoo.co.jp/jp/auction/{r['auctionId']}"} for r in recent],
             "photos": site.photos(m["id"]),
+            "social": buzz.get(m["id"]),
             "similar": peers[:6],
         })
     print(f"published {len(cards)} models at ¥{jpy:.1f}/$")

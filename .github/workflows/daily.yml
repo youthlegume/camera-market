@@ -32,6 +32,8 @@ jobs:
 
       - name: Fetch sales, live listings and photos, then build
         working-directory: pipeline
+        env:
+          MONID_API_KEY: ${{ secrets.MONID_API_KEY }}  # TikTok buzz; skipped when unset
         run: python -m market --site ../site update --max-pages 4
 
       - name: Publish

@@ -58,6 +58,11 @@ enum Fmt {
         return "Ends in \(mins / (60 * 24))d"
     }
 
+    /// 1.7M, 62K, 950
+    static func count(_ v: Int) -> String {
+        v.formatted(.number.notation(.compactName).precision(.significantDigits(1...2)))
+    }
+
     static func ago(_ iso: String?) -> String {
         guard let d = DateParse.iso(iso) else { return "" }
         return d.formatted(.relative(presentation: .named))
@@ -237,12 +242,12 @@ struct ChipButton: View {
 
     var body: some View {
         HStack(spacing: 6) {
-            Text(text).font(.intern(15, .medium)).foregroundStyle(selected ? .white : Theme.ink)
+            Text(text).font(.intern(15, selected ? .semibold : .medium)).foregroundStyle(selected ? .white : Theme.ink)
             if let count { Text("\(count)").font(.intern(15, .medium)).foregroundStyle(selected ? .white.opacity(0.7) : Theme.muted) }
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 10)
-        .background(selected ? Theme.ink : Theme.surface, in: Capsule())
+        .background(selected ? Theme.blue : Theme.surface, in: Capsule())
     }
 }
 

@@ -24,13 +24,13 @@ struct CameraMarketApp: App {
 }
 
 enum Tab: CaseIterable {
-    case market, watchlist, library
+    case market, collection, feed
 
     var icon: String {
         switch self {
         case .market: "chart.line.uptrend.xyaxis"
-        case .watchlist: "bookmark"
-        case .library: "camera"
+        case .collection: "bookmark"
+        case .feed: "camera"
         }
     }
 }
@@ -44,13 +44,15 @@ struct RootView: View {
             Group {
                 switch tab {
                 case .market: MarketView()
-                case .watchlist: WatchlistView()
-                case .library: LibraryView()
+                case .collection: CollectionView()
+                case .feed: FeedView()
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(.white)
             // Pinned to the screen's bottom edge, under the home indicator, so no content shows below it.
+            // The feed is full-bleed photos, so it goes without.
+            if tab != .feed {
             LinearGradient(stops: [.init(color: .white.opacity(0), location: 0),
                                    .init(color: .white.opacity(0.92), location: 0.5),
                                    .init(color: .white, location: 1)],
@@ -59,9 +61,15 @@ struct RootView: View {
                 .frame(maxHeight: .infinity, alignment: .bottom)
                 .ignoresSafeArea(edges: .bottom)
                 .allowsHitTesting(false)
+            }
             TabBar(tab: $tab, searching: $searching)
         }
         .sheet(isPresented: $searching) { SearchView() }
+        .onAppear {
+            // Debug hook for screenshots: launch with -tab feed or -tab collection.
+            if UserDefaults.standard.string(forKey: "tab") == "feed" { tab = .feed }
+            if UserDefaults.standard.string(forKey: "tab") == "collection" { tab = .collection }
+        }
     }
 }
 
@@ -78,12 +86,13 @@ struct TabBar: View {
                     Button { withAnimation(Motion.bounce) { tab = t } } label: {
                         Image(systemName: t.icon)
                             .font(.system(size: 19, weight: .medium))
-                            .foregroundStyle(tab == t ? Theme.ink : Theme.muted)
+                            .foregroundStyle(tab == t ? .white : Theme.muted)
                             .symbolEffect(.bounce, value: tab == t)
                             .frame(width: 76, height: 50)
+                            .contentShape(Capsule()) // the whole slot is tappable, not just the icon
                             .background {
-                                // One pill that slides between tabs and overshoots a little.
-                                if tab == t { Capsule().fill(Color(hex: 0xEFEFEF)).matchedGeometryEffect(id: "pill", in: pill) }
+                                // A blue pill slides between tabs and overshoots a little.
+                                if tab == t { Capsule().fill(Theme.blue).matchedGeometryEffect(id: "pill", in: pill) }
                             }
                     }
                     .buttonStyle(.bouncy)
@@ -101,6 +110,7 @@ struct TabBar: View {
                     .background(.ultraThinMaterial, in: Circle())
                     .overlay(Circle().stroke(.black.opacity(0.06)))
                     .shadow(color: .black.opacity(0.08), radius: 12, y: 8)
+                    .contentShape(Circle())
             }
             .buttonStyle(.bouncy)
         }
