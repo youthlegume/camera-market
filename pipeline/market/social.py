@@ -36,10 +36,10 @@ def search_tiktok(key: str, query: str, limit: int = 20) -> list[dict]:
         if e.code == 404:  # no match
             return []
         if e.code == 429:
-            raise RateLimited(query)
+            raise RateLimited(e.read().decode(errors="replace")[:300])
         raise
     if run.get("status") == "BLOCKED":
-        raise RateLimited(query)
+        raise RateLimited(json.dumps({k: v for k, v in run.items() if k not in ("output", "hints")})[:300])
     return (run.get("output") or {}).get("videos") or []
 
 
@@ -62,26 +62,37 @@ def update(site: Site, only: list[str] | None = None, pause: float = 1.0):
     today = datetime.now(timezone.utc).date().isoformat()
     cutoff = (datetime.now(timezone.utc) - timedelta(days=KEEP_DAYS)).timestamp()
     done = 0
-    # Stalest first, so when the hourly cap cuts a run short, the skipped models go first next time.
+    waits = 0  # Monid also limits bursts: wait out a limit a few times before leaving the rest for the next run
+    # Stalest first, so when a limit cuts a run short, the skipped models go first next time.
     models = sorted((m for m in catalog() if not only or m["id"] in only),
                     key=lambda m: site.social(m["id"]).get("fetched", ""))
     for m in models:
         rec = site.social(m["id"])
         if rec.get("fetched", "")[:10] == today:  # a rerun the same day spends no calls
             continue
-        try:
+        found = None
+        while found is None:
             try:
-                found = search_tiktok(key, m["name"])
-            except urllib.error.HTTPError as e:  # Monid's upstream fails now and then; one retry
-                if e.code < 500:
-                    raise
-                time.sleep(5)
-                found = search_tiktok(key, m["name"])
-        except RateLimited:
-            print(f"social: rate limited after {done} searches; the rest wait for the next run", flush=True)
-            break
-        except Exception as e:
-            print(f"social: {m['id']}: {e}", flush=True)
+                try:
+                    found = search_tiktok(key, m["name"])
+                except urllib.error.HTTPError as e:  # Monid's upstream fails now and then; one retry
+                    if e.code < 500:
+                        raise
+                    time.sleep(5)
+                    found = search_tiktok(key, m["name"])
+            except RateLimited as e:
+                waits += 1
+                print(f"social: limited after {done} searches ({e}); wait {waits} of 8", flush=True)
+                if waits > 8:
+                    break
+                time.sleep(150)
+            except Exception as e:
+                print(f"social: {m['id']}: {e}", flush=True)
+                break
+        if found is None:
+            if waits > 8:
+                print("social: still limited; the rest wait for the next run", flush=True)
+                break
             continue
         videos = {v["id"]: v for v in rec.get("videos", [])}
         for v in found:
