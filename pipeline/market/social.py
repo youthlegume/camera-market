@@ -10,6 +10,7 @@ from __future__ import annotations
 import json
 import math
 import os
+import re
 import time
 import urllib.error
 import urllib.request
@@ -23,7 +24,10 @@ KEEP_DAYS = 365  # videos posted before this are dropped from the store
 
 
 class RateLimited(Exception):
-    pass
+    @property
+    def retry_after(self) -> int:
+        m = re.search(r"Retry after (\d+)s", str(self))
+        return int(m.group(1)) + 2 if m else 60
 
 
 def search_tiktok(key: str, query: str, limit: int = 20) -> list[dict]:
@@ -62,7 +66,8 @@ def update(site: Site, only: list[str] | None = None, pause: float = 1.0):
     today = datetime.now(timezone.utc).date().isoformat()
     cutoff = (datetime.now(timezone.utc) - timedelta(days=KEEP_DAYS)).timestamp()
     done = 0
-    waits = 0  # Monid also limits bursts: wait out a limit a few times before leaving the rest for the next run
+    # The free tier allows a couple of calls a minute: wait as long as Monid asks, within a time budget.
+    deadline = time.monotonic() + 45 * 60
     # Stalest first, so when a limit cuts a run short, the skipped models go first next time.
     models = sorted((m for m in catalog() if not only or m["id"] in only),
                     key=lambda m: site.social(m["id"]).get("fetched", ""))
@@ -81,17 +86,15 @@ def update(site: Site, only: list[str] | None = None, pause: float = 1.0):
                     time.sleep(5)
                     found = search_tiktok(key, m["name"])
             except RateLimited as e:
-                waits += 1
-                print(f"social: limited after {done} searches ({e}); wait {waits} of 8", flush=True)
-                if waits > 8:
+                if time.monotonic() + e.retry_after > deadline:
                     break
-                time.sleep(150)
+                time.sleep(e.retry_after)
             except Exception as e:
                 print(f"social: {m['id']}: {e}", flush=True)
                 break
         if found is None:
-            if waits > 8:
-                print("social: still limited; the rest wait for the next run", flush=True)
+            if time.monotonic() >= deadline - 120:
+                print(f"social: out of time after {done} searches; the rest go first next run", flush=True)
                 break
             continue
         videos = {v["id"]: v for v in rec.get("videos", [])}
